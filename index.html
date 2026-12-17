@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#121417" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KANAKIA PRIVASAA — BORIVALI | Interactive 360°</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      --ink-dark: #121417;
+      --ink-charcoal: #1c1f24;
+      --paper-sand: #f4efe6;
+      --paper-card: #ffffff;
+      --hairline-light: rgba(18, 20, 23, 0.12);
+      --hairline-dark: rgba(244, 239, 230, 0.14);
+      --accent-bronze: #b6893b;
+      --accent-gold: #d8b26e;
+      --text-slate: #5a606a;
+      --text-muted: #9aa1ac;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: var(--font-sans);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--ink-dark);
+      color: var(--paper-sand);
+    }
+
+    /* INTRO LOADING VIDEO */
+    #introLoadingScreen {
+      position: fixed;
+      inset: 0;
+      background: #0b0c0e;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.65s ease;
+    }
+    #introLoadingScreen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #introVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .skip-intro-btn {
+      position: absolute;
+      bottom: 28px;
+      right: 28px;
+      padding: 10px 22px;
+      background: rgba(18, 20, 23, 0.82);
+      color: var(--paper-sand);
+      border: 1px solid rgba(216, 178, 110, 0.55);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .skip-intro-btn:hover {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+    }
+
+    .app-container {
+      position: relative;
+      width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--ink-dark);
+    }
+
+    /* TOP EDITORIAL HEADER */
+    .top-header {
+      position: relative;
+      height: 64px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 8px;
+      background: var(--ink-charcoal);
+      border-bottom: 1px solid var(--hairline-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 120;
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo-box {
+      height: 40px;
+      width: 44px;
+      padding: 4px;
+      background: var(--paper-sand);
+      color: var(--ink-dark);
+      border: 1px solid rgba(216, 178, 110, 0.45);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-logo-fallback {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 21px;
+      color: var(--ink-dark);
+      line-height: 1;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .brand-name {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--paper-sand);
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 20, 23, 0.72);
+      border: 1px solid var(--hairline-dark);
+      padding: 4px;
+      border-radius: 999px;
+    }
+    .nav-pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-pill-btn:hover {
+      color: var(--paper-sand);
+    }
+    .nav-pill-btn.active {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+    }
+    .nav-pill-btn .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-dark);
+      background: rgba(244, 239, 230, 0.05);
+      color: var(--paper-sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+    .icon-btn .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    /* MAIN WORKSPACE (360 + OVERVIEW) */
+    .workspace {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage-column {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #0c0e11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .video-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    .video-viewport:active {
+      cursor: grabbing;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .swipe-hint {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(18, 20, 23, 0.78);
+      border: 1px solid var(--hairline-dark);
+      color: var(--paper-sand);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 25;
+      pointer-events: none;
+      backdrop-filter: blur(10px);
+      transition: opacity 0.35s ease;
+    }
+    .swipe-hint.fade-out {
+      opacity: 0;
+    }
+    .swipe-hint .material-symbols-outlined {
+      font-size: 15px;
+      color: var(--accent-gold);
+    }
+
+    .loader-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 20, 23, 0.94);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.4s ease;
+    }
+    .loader-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loader-bar-bg {
+      width: 220px;
+      height: 3px;
+      background: rgba(244, 239, 230, 0.14);
+      overflow: hidden;
+    }
+    .loader-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent-gold);
+      transition: width 0.1s ease;
+    }
+    .loader-text {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .video-controller-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 420px;
+      background: rgba(18, 20, 23, 0.86);
+      border: 1px solid var(--hairline-dark);
+      backdrop-filter: blur(12px);
+      padding: 8px 16px 8px 9px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 30;
+    }
+    .play-pause-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .scrub-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: rgba(244, 239, 230, 0.22);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .scrub-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      border: 2px solid var(--ink-dark);
+      cursor: pointer;
+    }
+
+    /* OVERVIEW SIDE DRAWER */
+    .overview-drawer {
+      background: var(--paper-sand);
+      color: var(--ink-dark);
+      border-top: 1px solid var(--hairline-light);
+      height: 42%;
+      min-height: 240px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .overview-content {
+      padding: 20px 22px 28px;
+    }
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      color: var(--accent-bronze);
+      margin-bottom: 6px;
+    }
+    .editorial-heading {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ink-dark);
+      margin-bottom: 10px;
+    }
+    .editorial-lead {
+      font-size: 13px;
+      line-height: 1.58;
+      color: var(--text-slate);
+      margin-bottom: 18px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--paper-card);
+      border: 1px solid var(--hairline-light);
+      padding: 12px;
+    }
+    .stat-val {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      line-height: 1.1;
+    }
+    .stat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-slate);
+      margin-top: 4px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--hairline-light);
+    }
+
+    .amenities-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .amenity-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-dark);
+      background: #e6dfd1;
+      padding: 6px 11px;
+      border-radius: 2px;
+    }
+
+    /* SEPARATE FULL-SCREEN PAGES (MAP & GALLERY) */
+    .full-page {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 110;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .full-page.active {
+      display: flex;
+    }
+
+    .page-bar {
+      height: 54px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .back-360-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .back-360-btn .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    /* FULL-SCREEN OUTSOURCED DARK MAP PAGE */
+    #page-map {
+      background: var(--ink-dark);
+      color: var(--paper-sand);
+    }
+    #page-map .page-bar {
+      background: var(--ink-charcoal);
+      border-bottom: 1px solid var(--hairline-dark);
+    }
+    #page-map .back-360-btn {
+      background: rgba(244, 239, 230, 0.08);
+      border: 1px solid var(--hairline-dark);
+      color: var(--paper-sand);
+    }
+    #page-map .back-360-btn:hover {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+      border-color: var(--accent-gold);
+    }
+
+    .map-page-split {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .map-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background: #14171c;
+    }
+
+    #externalDarkMap {
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      background: #14171c;
+    }
+
+    .osm-architectural-tiles .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(86%) contrast(108%) saturate(58%);
+    }
+
+    .leaflet-control-zoom a {
+      background: var(--ink-charcoal) !important;
+      color: var(--accent-gold) !important;
+      border-color: var(--hairline-dark) !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background: var(--accent-gold) !important;
+      color: var(--ink-dark) !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(18, 20, 23, 0.82) !important;
+      color: var(--text-muted) !important;
+      font-size: 9px !important;
+    }
+    .leaflet-control-attribution a {
+      color: var(--accent-gold) !important;
+    }
+
+    /* Clean pointer cursor & reliable click on gold pins */
+    #externalDarkMap .leaflet-marker-pane {
+      z-index: 700 !important;
+    }
+    #externalDarkMap .leaflet-marker-icon {
+      cursor: pointer !important;
+      pointer-events: auto !important;
+    }
+
+    .custom-gold-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pin-project {
+      width: 44px;
+      height: 44px;
+      padding: 5px;
+      background: var(--paper-sand);
+      color: var(--ink-dark);
+      border: 2.5px solid var(--accent-gold);
+      box-shadow: 0 0 0 6px rgba(216, 178, 110, 0.3), 0 8px 20px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .pin-project img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+    .pin-poi {
+      width: 32px;
+      height: 32px;
+      background: var(--ink-charcoal);
+      color: var(--accent-gold);
+      border: 1.5px solid var(--accent-gold);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+    }
+    .pin-poi:hover,
+    .pin-poi.active-pin {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+      transform: scale(1.16);
+      box-shadow: 0 0 0 6px rgba(216, 178, 110, 0.35), 0 8px 20px rgba(0, 0, 0, 0.8);
+    }
+    .pin-custom-drop {
+      width: 34px;
+      height: 34px;
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 6px rgba(216, 178, 110, 0.35), 0 8px 20px rgba(0, 0, 0, 0.8);
+    }
+    .custom-gold-pin .material-symbols-outlined {
+      font-size: 17px;
+      pointer-events: none;
+    }
+
+    .map-tap-hint {
+      position: absolute;
+      top: 14px;
+      left: 52px;
+      z-index: 25;
+      background: rgba(18, 20, 23, 0.88);
+      border: 1px solid var(--hairline-dark);
+      color: var(--paper-sand);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      backdrop-filter: blur(10px);
+    }
+    .map-tap-hint .material-symbols-outlined {
+      font-size: 14px;
+      color: var(--accent-gold);
+    }
+
+    .map-reset-chip {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 25;
+      background: rgba(18, 20, 23, 0.9);
+      border: 1px solid rgba(216, 178, 110, 0.45);
+      color: var(--paper-sand);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .map-reset-chip:hover {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+    }
+
+    /* GOOGLE MAPS STYLE DIRECTIONS CARD */
+    .poi-info-card {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      background: rgba(18, 20, 23, 0.96);
+      border: 1px solid rgba(216, 178, 110, 0.55);
+      color: var(--paper-sand);
+      padding: 15px 18px;
+      width: calc(100% - 36px);
+      max-width: 370px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      backdrop-filter: blur(14px);
+    }
+    .poi-info-card.show-card {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .poi-card-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .poi-card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      margin-top: 3px;
+    }
+
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-dark);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn:hover {
+      color: var(--paper-sand);
+    }
+    .mode-btn.active {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+    }
+    .mode-btn .material-symbols-outlined {
+      font-size: 15px;
+    }
+
+    .route-metrics-bar {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .metric-duration {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+    .metric-distance {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--paper-sand);
+    }
+    .metric-mode-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    /* EDGE-ATTACHED DRAWER WRAPPER & SIDEBAR */
+    .drawer-shell {
+      position: relative;
+      display: flex;
+      flex-shrink: 0;
+      height: 46%;
+      min-height: 270px;
+      transition: height 0.28s ease, min-height 0.28s ease, width 0.28s ease;
+    }
+    .drawer-shell.collapsed {
+      height: 0 !important;
+      min-height: 0 !important;
+    }
+
+    .drawer-edge-handle {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      height: 28px;
+      padding: 0 14px;
+      background: var(--ink-charcoal);
+      color: var(--accent-gold);
+      border: 1px solid rgba(216, 178, 110, 0.55);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .drawer-edge-handle:hover {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+    }
+    .drawer-edge-handle .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    .landmarks-sidebar {
+      width: 100%;
+      height: 100%;
+      background: var(--paper-sand);
+      color: var(--ink-dark);
+      border-top: 1px solid var(--hairline-light);
+      overflow-y: auto;
+      padding: 18px 20px 26px;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-shell.collapsed .landmarks-sidebar {
+      opacity: 0;
+      padding: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .group-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .group-pill {
+      border: 1px solid var(--hairline-light);
+      background: var(--paper-card);
+      color: var(--ink-dark);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .group-pill:hover {
+      border-color: var(--accent-bronze);
+    }
+    .group-pill.active {
+      background: var(--ink-dark);
+      color: var(--accent-gold);
+      border-color: var(--ink-dark);
+    }
+
+    .nearby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nearby-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--paper-card);
+      border: 1px solid var(--hairline-light);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .nearby-row:hover,
+    .nearby-row.active-item {
+      border-color: var(--accent-bronze);
+      background: #fffdf9;
+    }
+    .nearby-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nearby-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--ink-dark);
+      color: var(--accent-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .nearby-icon .material-symbols-outlined {
+      font-size: 16px;
+    }
+    .nearby-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+    .nearby-sub {
+      font-size: 11px;
+      color: var(--text-slate);
+    }
+    .nearby-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent-bronze);
+      flex-shrink: 0;
+      margin-left: 10px;
+    }
+
+    /* FULL-SCREEN GALLERY PAGE */
+    #page-gallery {
+      background: var(--paper-sand);
+      color: var(--ink-dark);
+      overflow-y: auto;
+    }
+    #page-gallery .page-bar {
+      background: #ece5d8;
+      border-bottom: 1px solid var(--hairline-light);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    #page-gallery .back-360-btn {
+      background: var(--ink-dark);
+      border: 1px solid var(--ink-dark);
+      color: var(--paper-sand);
+    }
+    #page-gallery .back-360-btn:hover {
+      background: var(--accent-bronze);
+      border-color: var(--accent-bronze);
+    }
+
+    .full-gallery-inner {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 24px 56px;
+    }
+
+    .gallery-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 16px;
+      margin-bottom: 20px;
+    }
+
+    .gallery-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--hairline-light);
+      background: var(--paper-card);
+      color: var(--ink-dark);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--accent-bronze);
+    }
+    .filter-btn.active {
+      background: var(--ink-dark);
+      color: var(--accent-gold);
+      border-color: var(--ink-dark);
+    }
+
+    .gallery-count-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-slate);
+    }
+
+    .full-gallery-grid {
+      column-count: 3;
+      column-gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .full-gallery-grid {
+        column-count: 2;
+      }
+    }
+    @media (max-width: 580px) {
+      .full-gallery-grid {
+        column-count: 1;
+      }
+    }
+
+    .gallery-photo-card {
+      break-inside: avoid;
+      margin-bottom: 18px;
+      background: var(--paper-card);
+      border: 1px solid var(--hairline-light);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .gallery-photo-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-bronze);
+      box-shadow: 0 12px 28px rgba(18, 20, 23, 0.12);
+    }
+
+    .gallery-thumb-box {
+      width: 100%;
+      background: #181a1e;
+      overflow: hidden;
+      position: relative;
+    }
+    .gallery-thumb-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .gallery-card-meta {
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gallery-photo-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gallery-photo-cat {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent-bronze);
+      flex-shrink: 0;
+    }
+
+    /* LIGHTBOX WITH ZOOM, PAN & SLIDE */
+    .gallery-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 11, 14, 0.96);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      user-select: none;
+    }
+    .gallery-lightbox.active {
+      display: flex;
+    }
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      max-width: 92vw;
+      height: 74vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .gallery-lightbox img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border: 1px solid var(--hairline-dark);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      transform-origin: center center;
+      transition: transform 0.14s ease-out;
+      cursor: zoom-in;
+    }
+    .gallery-lightbox img.zoomed {
+      cursor: grab;
+      transition: none;
+    }
+    .gallery-lightbox img.zoomed:active {
+      cursor: grabbing;
+    }
+
+    .lightbox-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(216, 178, 110, 0.45);
+      background: rgba(18, 20, 23, 0.82);
+      color: var(--paper-sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+    }
+    .lightbox-nav-btn:hover {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+    }
+    .lightbox-prev {
+      left: 10px;
+    }
+    .lightbox-next {
+      right: 10px;
+    }
+
+    .lightbox-zoom-bar {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 20, 23, 0.85);
+      border: 1px solid var(--hairline-dark);
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 25;
+    }
+    .zoom-ctrl-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(244, 239, 230, 0.08);
+      color: var(--paper-sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .zoom-ctrl-btn:hover {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+    }
+    .zoom-level-text {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .lightbox-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .lightbox-caption {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+    .lightbox-counter {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-dark);
+      background: rgba(244, 239, 230, 0.1);
+      color: var(--paper-sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 25;
+    }
+    .lightbox-close:hover {
+      background: var(--accent-gold);
+      color: var(--ink-dark);
+    }
+
+    /* DESKTOP / LANDSCAPE LAYOUTS */
+    @media (min-width: 860px) and (orientation: landscape) {
+      .workspace {
+        flex-direction: row;
+      }
+      .stage-column {
+        flex: 1.35;
+        height: 100%;
+      }
+      .overview-drawer {
+        width: 420px;
+        max-width: 40vw;
+        height: 100%;
+        border-top: none;
+        border-left: 1px solid var(--hairline-light);
+      }
+      .overview-content {
+        padding: 26px 28px 34px;
+      }
+      .editorial-heading {
+        font-size: 36px;
+      }
+
+      .map-page-split {
+        flex-direction: row;
+      }
+      .map-canvas-wrap {
+        flex: 1;
+        height: 100%;
+      }
+
+      .drawer-shell {
+        width: 430px;
+        max-width: 42vw;
+        height: 100%;
+        min-height: 0;
+      }
+      .drawer-shell.collapsed {
+        width: 0 !important;
+        max-width: 0 !important;
+        height: 100% !important;
+      }
+      .drawer-edge-handle {
+        top: 50%;
+        left: -28px;
+        transform: translateY(-50%);
+        width: 28px;
+        height: 64px;
+        padding: 0;
+        border: 1px solid rgba(216, 178, 110, 0.55);
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        box-shadow: -4px 0 14px rgba(0, 0, 0, 0.45);
+      }
+      .landmarks-sidebar {
+        border-top: none;
+        border-left: 1px solid var(--hairline-light);
+        padding: 22px 22px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTRO LOADING VIDEO -->
+  <div id="introLoadingScreen">
+    <video id="introVideo" autoplay muted playsinline>
+      <source src="loading.mp4" type="video/mp4">
+    </video>
+    <button class="skip-intro-btn" id="skipIntroBtn">Skip Intro</button>
+  </div>
+
+  <div class="app-container">
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-logo-box">
+          <img
+            src="logo_small.png"
+            alt="Kanakia Privasaa Logo"
+            id="projectBrandLogo"
+            onload="this.nextElementSibling.style.display='none'"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"
+          />
+          <span class="brand-logo-fallback">K</span>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">Kanakia Privasaa</span>
+          <span class="brand-sub">Borivali West</span>
+        </div>
+      </div>
+
+      <nav class="nav-pills">
+        <button class="nav-pill-btn active" data-page="home" id="pillHome">
+          <span class="material-symbols-outlined">360</span>
+          <span>360°</span>
+        </button>
+        <button class="nav-pill-btn" data-page="map" id="pillMap">
+          <span class="material-symbols-outlined">map</span>
+          <span>Map</span>
+        </button>
+        <button class="nav-pill-btn" data-page="gallery" id="pillGallery">
+          <span class="material-symbols-outlined">photo_library</span>
+          <span>Gallery</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="fullscreenBtn" title="Fullscreen">
+          <span class="material-symbols-outlined">fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME WORKSPACE (360° + OVERVIEW) -->
+    <div class="workspace" id="page-home">
+      <div class="stage-column">
+        <div class="swipe-hint" id="swipeHint">
+          <span class="material-symbols-outlined">360</span>
+          <span>Drag or swipe 360°</span>
+        </div>
+
+        <div class="loader-overlay" id="loader">
+          <div class="loader-bar-bg"><div class="loader-bar-fill" id="loaderFill"></div></div>
+          <div class="loader-text" id="loaderText">Loading 360° Renders · 0%</div>
+        </div>
+
+        <div class="video-viewport" id="viewport"><canvas id="renderCanvas"></canvas></div>
+
+        <div class="video-controller-bar" id="controllerBar">
+          <button class="play-pause-btn" id="playBtn" title="Play / Pause">
+            <span class="material-symbols-outlined" id="playIcon">play_arrow</span>
+          </button>
+          <input type="range" class="scrub-slider" id="scrubBar" min="0" max="89" value="0" step="1" />
+        </div>
+      </div>
+
+      <aside class="overview-drawer">
+        <div class="overview-content">
+          <div class="eyebrow">Borivali West · Mumbai</div>
+          <h1 class="editorial-heading">Kanakia Privasaa</h1>
+          <p class="editorial-lead">
+            A ~3-acre gated residential enclave off Devidas Road, Govind Nagar featuring 2 &amp; 3 BHK homes (plus Jodi options) and 40+ lifestyle amenities.
+          </p>
+
+          <div class="stats-strip">
+            <div class="stat-box">
+              <div class="stat-val">2 &amp; 3 BHK</div>
+              <div class="stat-lbl">Configuration</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">~3 Acres</div>
+              <div class="stat-lbl">Land Parcel</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">40+</div>
+              <div class="stat-lbl">Amenities</div>
+            </div>
+          </div>
+
+          <div class="section-label">Key Amenities</div>
+          <div class="amenities-wrap">
+            <span class="amenity-chip">Infinity Pool</span>
+            <span class="amenity-chip">Clubhouse</span>
+            <span class="amenity-chip">Gymnasium</span>
+            <span class="amenity-chip">Miyawaki Forest</span>
+            <span class="amenity-chip">Yoga Pavilion</span>
+            <span class="amenity-chip">Kids Play Area</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- SEPARATE FULL-SCREEN DIRECTIONS MAP PAGE -->
+    <section class="full-page" id="page-map">
+      <div class="page-bar">
+        <div class="eyebrow" style="margin: 0;">Location &amp; Connectivity · Borivali West</div>
+        <button class="back-360-btn" onclick="openFullPage('home')">
+          <span class="material-symbols-outlined">arrow_back</span>
+          <span>Back to 360°</span>
+        </button>
+      </div>
+
+      <div class="map-page-split">
+        <div class="map-canvas-wrap osm-architectural-tiles">
+          <div class="map-tap-hint">
+            <span class="material-symbols-outlined">touch_app</span>
+            <span>Click pin or double-tap inside Maharashtra</span>
+          </div>
+
+          <button class="map-reset-chip" onclick="resetExternalMap()">
+            <span class="material-symbols-outlined" style="font-size: 14px;">restart_alt</span>
+            <span>Reset View</span>
+          </button>
+
+          <div class="poi-info-card" id="poiInfoCard">
+            <div class="poi-card-title" id="poiCardTitle">Location</div>
+            <div class="poi-card-sub" id="poiCardSub">Govind Nagar · Borivali West</div>
+
+            <div class="mode-switcher">
+              <button class="mode-btn active" data-mode="driving" onclick="selectTravelMode('driving', this)">
+                <span class="material-symbols-outlined">directions_car</span>
+                <span>Drive</span>
+              </button>
+              <button class="mode-btn" data-mode="bike" onclick="selectTravelMode('bike', this)">
+                <span class="material-symbols-outlined">two_wheeler</span>
+                <span>Bike</span>
+              </button>
+              <button class="mode-btn" data-mode="walking" onclick="selectTravelMode('walking', this)">
+                <span class="material-symbols-outlined">directions_walk</span>
+                <span>Walk</span>
+              </button>
+            </div>
+
+            <div class="route-metrics-bar">
+              <div>
+                <div class="metric-duration" id="metricDuration">-- min</div>
+                <div class="metric-mode-note" id="metricModeNote">From Kanakia Privasaa</div>
+              </div>
+              <div class="metric-distance" id="metricDistance">-- km</div>
+            </div>
+          </div>
+
+          <div id="externalDarkMap"></div>
+        </div>
+
+        <div class="drawer-shell" id="drawerShell">
+          <button class="drawer-edge-handle" id="drawerHandleBtn" onclick="toggleLandmarksDrawer()" title="Toggle Landmarks Drawer">
+            <span class="material-symbols-outlined" id="drawerHandleIcon">chevron_right</span>
+          </button>
+
+          <aside class="landmarks-sidebar" id="landmarksDrawer">
+            <div class="section-label">NEARBY LANDMARKS &amp; TRANSIT</div>
+
+            <div class="group-filter-pills" id="groupFilterPills">
+              <button class="group-pill active" data-group="all" onclick="selectLandmarkGroup('all', this)">All</button>
+              <button class="group-pill" data-group="hospital" onclick="selectLandmarkGroup('hospital', this)">Hospital</button>
+              <button class="group-pill" data-group="entertainment" onclick="selectLandmarkGroup('entertainment', this)">Entertainment</button>
+              <button class="group-pill" data-group="shopping" onclick="selectLandmarkGroup('shopping', this)">Shopping</button>
+              <button class="group-pill" data-group="dining" onclick="selectLandmarkGroup('dining', this)">Dining</button>
+              <button class="group-pill" data-group="transit" onclick="selectLandmarkGroup('transit', this)">Transit</button>
+            </div>
+
+            <div class="nearby-list" id="landmarksList"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEPARATE FULL-SCREEN GALLERY PAGE -->
+    <section class="full-page" id="page-gallery">
+      <div class="page-bar">
+        <div class="eyebrow" style="margin: 0;">Visual Showcase · Kanakia Privasaa</div>
+        <button class="back-360-btn" onclick="openFullPage('home')">
+          <span class="material-symbols-outlined">arrow_back</span>
+          <span>Back to 360°</span>
+        </button>
+      </div>
+      <div class="full-gallery-inner">
+        <div class="eyebrow">Renders &amp; Visuals</div>
+        <h2 class="editorial-heading">Project Gallery</h2>
+
+        <div class="gallery-toolbar">
+          <div class="gallery-filter-group">
+            <button class="filter-btn active" data-filter="all" onclick="setGalleryFilter('all', this)">All</button>
+            <button class="filter-btn" data-filter="Elevation" onclick="setGalleryFilter('Elevation', this)">Elevation</button>
+            <button class="filter-btn" data-filter="Amenities" onclick="setGalleryFilter('Amenities', this)">Amenities</button>
+          </div>
+          <div class="gallery-count-label" id="galleryCountLabel">13 Renders</div>
+        </div>
+
+        <div class="full-gallery-grid" id="fullGalleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- LIGHTBOX WITH ZOOM, PAN & SLIDE -->
+    <div class="gallery-lightbox" id="galleryLightbox" onclick="closeGalleryLightbox()">
+      <div class="lightbox-zoom-bar" onclick="event.stopPropagation()">
+        <button class="zoom-ctrl-btn" onclick="adjustLightboxZoom(-0.5)" title="Zoom Out">
+          <span class="material-symbols-outlined" style="font-size: 16px;">remove</span>
+        </button>
+        <span class="zoom-level-text" id="zoomLevelText">1.0x</span>
+        <button class="zoom-ctrl-btn" onclick="adjustLightboxZoom(0.5)" title="Zoom In">
+          <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+        </button>
+        <button class="zoom-ctrl-btn" onclick="resetLightboxZoom()" title="Reset Zoom">
+          <span class="material-symbols-outlined" style="font-size: 16px;">restart_alt</span>
+        </button>
+      </div>
+
+      <button class="lightbox-close" onclick="closeGalleryLightbox()" title="Close">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <div class="lightbox-stage" id="lightboxStage" onclick="event.stopPropagation()">
+        <button class="lightbox-nav-btn lightbox-prev" onclick="stepLightboxSlide(-1)" title="Previous">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <img id="lightboxImg" src="" alt="" />
+        <button class="lightbox-nav-btn lightbox-next" onclick="stepLightboxSlide(1)" title="Next">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+
+      <div class="lightbox-footer" onclick="event.stopPropagation()">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+        <div class="lightbox-counter" id="lightboxCounter"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // INTRO VIDEO
+    const introScreen = document.getElementById('introLoadingScreen');
+    const introVideo = document.getElementById('introVideo');
+    function closeIntro() {
+      introScreen.classList.add('hidden');
+      introVideo.pause();
+    }
+    introVideo.addEventListener('ended', closeIntro);
+    introVideo.addEventListener('error', closeIntro);
+    document.getElementById('skipIntroBtn').addEventListener('click', closeIntro);
+
+    // FULL PAGE SWITCHING
+    const navPillBtns = document.querySelectorAll('.nav-pill-btn');
+    const pageMap = document.getElementById('page-map');
+    const pageGallery = document.getElementById('page-gallery');
+
+    function openFullPage(pageName) {
+      navPillBtns.forEach(b => b.classList.toggle('active', b.dataset.page === pageName));
+      pageMap.classList.remove('active');
+      pageGallery.classList.remove('active');
+
+      if (pageName === 'map') {
+        if (isPlaying) pausePlayback();
+        pageMap.classList.add('active');
+        initExternalMap();
+        updateDrawerHandleIcon();
+        setTimeout(() => {
+          if (leafletMap) leafletMap.invalidateSize();
+        }, 80);
+      } else if (pageName === 'gallery') {
+        if (isPlaying) pausePlayback();
+        pageGallery.classList.add('active');
+        resetExternalMap();
+        renderGallery();
+      } else {
+        resetExternalMap();
+      }
+    }
+
+    navPillBtns.forEach(btn => {
+      btn.addEventListener('click', () => openFullPage(btn.dataset.page));
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    });
+
+    // GALLERY CONFIG + ZOOM, PAN & SLIDE
+    const GALLERY_ITEMS = [
+      { category: 'Elevation', src: 'gallery/Elevation/Elevated Drone Three-Quarter View.webp', title: 'Elevated Drone Three-Quarter View' },
+      { category: 'Elevation', src: 'gallery/Elevation/Front Elevation View.webp', title: 'Front Elevation View' },
+      { category: 'Elevation', src: 'gallery/Elevation/Low Angle Cantilever View.webp', title: 'Low Angle Cantilever View' },
+      { category: 'Elevation', src: 'gallery/Elevation/Low-Angle View.webp', title: 'Low-Angle View' },
+      { category: 'Elevation', src: 'gallery/Elevation/Road Side Day View.webp', title: 'Road Side Day View' },
+
+      { category: 'Amenities', src: 'gallery/Amenities/Banquet hall.webp', title: 'Banquet Hall' },
+      { category: 'Amenities', src: 'gallery/Amenities/Courtyard Aerial View.webp', title: 'Courtyard Aerial View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Kids Play Area.webp', title: 'Kids Play Area' },
+      { category: 'Amenities', src: 'gallery/Amenities/Landscape view.webp', title: 'Landscape View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Multipurpose Play Court.webp', title: 'Multipurpose Play Court' },
+      { category: 'Amenities', src: 'gallery/Amenities/pool side view.webp', title: 'Pool Side View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Terrace Yoga View.webp', title: 'Terrace Yoga View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Terrace.webp', title: 'Terrace' }
+    ];
+
+    let activeGalleryFilter = 'all';
+    let currentLightboxList = [];
+    let currentLightboxIndex = 0;
+    let lbScale = 1;
+    let lbPanX = 0;
+    let lbPanY = 0;
+    let isLbDragging = false;
+    let lbDragStartX = 0;
+    let lbDragStartY = 0;
+    let lbSlideSwipeStartX = 0;
+
+    function getFilteredGalleryItems() {
+      return activeGalleryFilter === 'all'
+        ? GALLERY_ITEMS
+        : GALLERY_ITEMS.filter(item => item.category === activeGalleryFilter);
+    }
+
+    function setGalleryFilter(filterName, btnEl) {
+      activeGalleryFilter = filterName;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('fullGalleryGrid');
+      const countLabel = document.getElementById('galleryCountLabel');
+      const filtered = getFilteredGalleryItems();
+
+      countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'Render' : 'Renders'}`;
+      grid.innerHTML = '';
+
+      filtered.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'gallery-photo-card';
+        card.onclick = () => openGalleryLightboxAt(filtered, idx);
+
+        const thumbBox = document.createElement('div');
+        thumbBox.className = 'gallery-thumb-box';
+
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.title;
+        img.loading = 'lazy';
+
+        thumbBox.appendChild(img);
+
+        const meta = document.createElement('div');
+        meta.className = 'gallery-card-meta';
+        meta.innerHTML = `
+          <div class="gallery-photo-title">${item.title}</div>
+          <div class="gallery-photo-cat">${item.category}</div>
+        `;
+
+        card.appendChild(thumbBox);
+        card.appendChild(meta);
+        grid.appendChild(card);
+      });
+    }
+
+    function applyLightboxTransform() {
+      const img = document.getElementById('lightboxImg');
+      img.style.transform = `translate(${lbPanX}px, ${lbPanY}px) scale(${lbScale})`;
+      img.classList.toggle('zoomed', lbScale > 1);
+      document.getElementById('zoomLevelText').textContent = `${lbScale.toFixed(1)}x`;
+    }
+
+    function resetLightboxZoom() {
+      lbScale = 1;
+      lbPanX = 0;
+      lbPanY = 0;
+      applyLightboxTransform();
+    }
+
+    function adjustLightboxZoom(delta) {
+      lbScale = Math.min(3.5, Math.max(1, Number((lbScale + delta).toFixed(2))));
+      if (lbScale === 1) {
+        lbPanX = 0;
+        lbPanY = 0;
+      }
+      applyLightboxTransform();
+    }
+
+    function showLightboxSlide(index) {
+      if (!currentLightboxList.length) return;
+      const total = currentLightboxList.length;
+      currentLightboxIndex = ((index % total) + total) % total;
+      const item = currentLightboxList[currentLightboxIndex];
+
+      resetLightboxZoom();
+      const img = document.getElementById('lightboxImg');
+      img.src = item.src;
+      img.alt = item.title;
+      document.getElementById('lightboxCaption').textContent = `${item.category} · ${item.title}`;
+      document.getElementById('lightboxCounter').textContent = `${currentLightboxIndex + 1} / ${total}`;
+    }
+
+    function stepLightboxSlide(dir) {
+      showLightboxSlide(currentLightboxIndex + dir);
+    }
+
+    function openGalleryLightboxAt(list, idx) {
+      currentLightboxList = list;
+      showLightboxSlide(idx);
+      document.getElementById('galleryLightbox').classList.add('active');
+    }
+
+    function closeGalleryLightbox() {
+      document.getElementById('galleryLightbox').classList.remove('active');
+      document.getElementById('lightboxImg').src = '';
+      resetLightboxZoom();
+    }
+
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    lightboxStage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      adjustLightboxZoom(e.deltaY < 0 ? 0.25 : -0.25);
+    }, { passive: false });
+
+    lightboxImg.addEventListener('dblclick', () => {
+      if (lbScale > 1) resetLightboxZoom();
+      else {
+        lbScale = 2;
+        applyLightboxTransform();
+      }
+    });
+
+    lightboxStage.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.lightbox-nav-btn')) return;
+      if (lbScale > 1) {
+        isLbDragging = true;
+        lbDragStartX = e.clientX - lbPanX;
+        lbDragStartY = e.clientY - lbPanY;
+      } else {
+        lbSlideSwipeStartX = e.clientX;
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isLbDragging) return;
+      lbPanX = e.clientX - lbDragStartX;
+      lbPanY = e.clientY - lbDragStartY;
+      applyLightboxTransform();
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (isLbDragging) {
+        isLbDragging = false;
+        return;
+      }
+      if (lbScale === 1 && lbSlideSwipeStartX !== 0) {
+        const diff = e.clientX - lbSlideSwipeStartX;
+        if (Math.abs(diff) > 55) stepLightboxSlide(diff < 0 ? 1 : -1);
+      }
+      lbSlideSwipeStartX = 0;
+    });
+
+    lightboxStage.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.lightbox-nav-btn')) return;
+      if (e.touches.length === 1) {
+        if (lbScale > 1) {
+          isLbDragging = true;
+          lbDragStartX = e.touches[0].clientX - lbPanX;
+          lbDragStartY = e.touches[0].clientY - lbPanY;
+        } else {
+          lbSlideSwipeStartX = e.touches[0].clientX;
+        }
+      }
+    }, { passive: true });
+
+    lightboxStage.addEventListener('touchmove', (e) => {
+      if (!isLbDragging || e.touches.length !== 1) return;
+      lbPanX = e.touches[0].clientX - lbDragStartX;
+      lbPanY = e.touches[0].clientY - lbDragStartY;
+      applyLightboxTransform();
+    }, { passive: true });
+
+    lightboxStage.addEventListener('touchend', (e) => {
+      if (isLbDragging) {
+        isLbDragging = false;
+        return;
+      }
+      if (lbScale === 1 && lbSlideSwipeStartX !== 0 && e.changedTouches.length > 0) {
+        const diff = e.changedTouches[0].clientX - lbSlideSwipeStartX;
+        if (Math.abs(diff) > 50) stepLightboxSlide(diff < 0 ? 1 : -1);
+      }
+      lbSlideSwipeStartX = 0;
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('galleryLightbox').classList.contains('active')) return;
+      if (e.key === 'Escape') closeGalleryLightbox();
+      else if (e.key === 'ArrowRight') stepLightboxSlide(1);
+      else if (e.key === 'ArrowLeft') stepLightboxSlide(-1);
+    });
+
+    // =========================================================================
+    // PROJECT (6VM2+VF Mumbai, Maharashtra) + RECHECKED NEARBY LOCATIONS
+    // =========================================================================
+    const PROJECT_COORD = [19.2347, 72.8512]; // 6VM2+VF Mumbai, Maharashtra (Govind Nagar, Borivali West)
+
+    const MAHARASHTRA_BOUNDS = {
+      minLat: 15.60,
+      maxLat: 22.05,
+      minLng: 72.62,
+      maxLng: 80.90
+    };
+
+    function isInsideMaharashtra(lat, lng) {
+      if (typeof lat !== 'number' || typeof lng !== 'number') return false;
+      if (lng < MAHARASHTRA_BOUNDS.minLng || lng > MAHARASHTRA_BOUNDS.maxLng) return false;
+      if (lat < MAHARASHTRA_BOUNDS.minLat || lat > MAHARASHTRA_BOUNDS.maxLat) return false;
+      if (lat > 20.12 && lng < 73.05) return false;
+      return true;
+    }
+
+    const LANDMARKS_CATALOG = [
+      // HOSPITAL
+      { id: 'hosp-karuna', group: 'hospital', tag: 'HOSPITAL', title: 'Karuna Hospital', sub: 'LIC Colony Rd, Borivali West', icon: 'local_hospital', coords: [19.2392, 72.8476] },
+      { id: 'hosp-apex-lt', group: 'hospital', tag: 'HOSPITAL', title: 'Apex Superspeciality Hospital (L.T. Rd)', sub: 'L.T. Road, Borivali West', icon: 'local_hospital', coords: [19.2314, 72.8518] },
+      { id: 'hosp-apex-babhai', group: 'hospital', tag: 'HOSPITAL', title: 'Apex Hospital (Babhai Naka)', sub: 'S.V. Road, Borivali West', icon: 'local_hospital', coords: [19.2258, 72.8472] },
+      { id: 'hosp-sanjeevani', group: 'hospital', tag: 'HOSPITAL', title: 'Sanjeevani Hospital', sub: 'Borivali East', icon: 'local_hospital', coords: [19.2308, 72.8635] },
+      { id: 'hosp-oscar', group: 'hospital', tag: 'HOSPITAL', title: 'Oscar Multispeciality Hospital', sub: 'M.G. Road, Kandivali West', icon: 'local_hospital', coords: [19.2052, 72.8428] },
+      { id: 'hosp-dna', group: 'hospital', tag: 'HOSPITAL', title: 'DNA Multispeciality Hospital', sub: 'Kandivali West', icon: 'local_hospital', coords: [19.2088, 72.8368] },
+
+      // ENTERTAINMENT
+      { id: 'ent-sgnp', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'Sanjay Gandhi National Park (Main Gate)', sub: 'Western Express Hwy, Borivali East', icon: 'attractions', coords: [19.2290, 72.8660] },
+      { id: 'ent-udyan', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'Veer Savarkar Udyan', sub: 'Gautam Nagar, Borivali West', icon: 'park', coords: [19.2240, 72.8445] },
+      { id: 'ent-inox-skycity', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'INOX Cinema · Sky City', sub: 'Borivali East', icon: 'movie', coords: [19.2238, 72.8632] },
+      { id: 'ent-pvr-growels', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'PVR ICON · Growel’s 101', sub: 'Kandivali East', icon: 'movie', coords: [19.2022, 72.8608] },
+      { id: 'ent-gorai-jetty', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'Gorai Creek & Jetty', sub: 'Gorai, Borivali West', icon: 'attractions', coords: [19.2286, 72.8285] },
+
+      // SHOPPING
+      { id: 'shop-skycity', group: 'shopping', tag: 'SHOPPING', title: 'Sky City Mall', sub: 'Off WEH, Borivali East', icon: 'shopping_bag', coords: [19.22354, 72.8635] },
+      { id: 'shop-moksh', group: 'shopping', tag: 'SHOPPING', title: 'Moksh Plaza', sub: 'S.V. Road, Borivali West', icon: 'shopping_bag', coords: [19.2289, 72.8535] },
+      { id: 'shop-ic-colony-mkt', group: 'shopping', tag: 'SHOPPING', title: 'I.C. Colony Market', sub: 'Borivali West', icon: 'shopping_bag', coords: [19.2465, 72.8482] },
+      { id: 'shop-growels', group: 'shopping', tag: 'SHOPPING', title: 'Growel’s 101 Mall', sub: 'Akurli Rd, Kandivali East', icon: 'shopping_bag', coords: [19.2015, 72.8615] },
+
+      // DINING
+      { id: 'dine-zaika', group: 'dining', tag: 'DINING', title: 'Zaika Fun Dining · Club Aquaria', sub: 'Devidas Cross Lane, Borivali West', icon: 'restaurant', coords: [19.2339, 72.8474] },
+      { id: 'dine-samrat', group: 'dining', tag: 'DINING', title: 'Samrat Veg & Fine Dining', sub: 'L.T. Road, Borivali West', icon: 'restaurant', coords: [19.2315, 72.8512] },
+      { id: 'dine-ic-eateries', group: 'dining', tag: 'DINING', title: 'I.C. Colony Food Street', sub: 'Borivali West', icon: 'restaurant', coords: [19.2478, 72.8455] },
+      { id: 'dine-thakur', group: 'dining', tag: 'DINING', title: 'Thakur Village Dining Hub', sub: 'Kandivali East', icon: 'restaurant', coords: [19.2118, 72.8712] },
+
+      // TRANSIT
+      { id: 'tr-metro-borivali', group: 'transit', tag: 'TRANSIT', title: 'Borivali West — Metro', sub: 'MHADA Colony, Borivali West', icon: 'train', coords: [19.2282, 72.8415] },
+      { id: 'tr-rail-borivali', group: 'transit', tag: 'TRANSIT', title: 'Borivali Station — Railway', sub: 'Borivali Station Connect', icon: 'directions_railway', coords: [19.2288, 72.8562] },
+      { id: 'tr-metro-kandivali', group: 'transit', tag: 'TRANSIT', title: 'Kandivali West — Metro', sub: 'Link Rd, Kandivali West', icon: 'train', coords: [19.2045, 72.8355] },
+      { id: 'tr-rail-dahisar', group: 'transit', tag: 'TRANSIT', title: 'Dahisar Station — Railway', sub: 'Dahisar Connect', icon: 'directions_railway', coords: [19.2502, 72.8594] },
+      { id: 'tr-intl-airport', group: 'transit', tag: 'TRANSIT', title: 'Mumbai International Airport (T2)', sub: 'CSMIA Terminal 2, Sahar / Vile Parle', icon: 'flight_takeoff', coords: [19.1022, 72.8746] },
+      { id: 'tr-dom-airport', group: 'transit', tag: 'TRANSIT', title: 'Mumbai Domestic Airport (T1)', sub: 'CSMIA Terminal 1, Santacruz', icon: 'flight_land', coords: [19.0896, 72.8656] }
+    ];
+
+    const LANDMARKS_BY_ID = {};
+    LANDMARKS_CATALOG.forEach(lm => {
+      LANDMARKS_BY_ID[lm.id] = lm;
+    });
+
+    const MODE_PROFILES = {
+      driving: { osrmProfile: 'driving', speedKmh: 22, label: 'By Car', color: '#d8b26e', dash: null },
+      bike: { osrmProfile: 'cycling', speedKmh: 28, label: 'By Bike', color: '#e8c888', dash: null },
+      walking: { osrmProfile: 'walking', speedKmh: 4.8, label: 'Walking', color: '#f4efe6', dash: '6, 8' }
+    };
+
+    let leafletMap = null;
+    let activeRouteLayer = null;
+    let routeAnimTimer = null;
+    let customDropMarker = null;
+    let selectedDestination = null;
+    let activeGroupFilter = 'all';
+    let activeTravelMode = 'driving';
+    let markerRefsById = {};
+    let isDrawerCollapsed = false;
+    const geocodeCache = {};
+
+    function updateDrawerHandleIcon() {
+      const iconEl = document.getElementById('drawerHandleIcon');
+      const isLandscape = window.matchMedia('(min-width: 860px) and (orientation: landscape)').matches;
+      if (isLandscape) {
+        iconEl.textContent = isDrawerCollapsed ? 'chevron_left' : 'chevron_right';
+      } else {
+        iconEl.textContent = isDrawerCollapsed ? 'expand_less' : 'expand_more';
+      }
+    }
+
+    function toggleLandmarksDrawer() {
+      isDrawerCollapsed = !isDrawerCollapsed;
+      document.getElementById('drawerShell').classList.toggle('collapsed', isDrawerCollapsed);
+      updateDrawerHandleIcon();
+      setTimeout(() => {
+        if (leafletMap) leafletMap.invalidateSize();
+      }, 300);
+    }
+
+    window.addEventListener('resize', updateDrawerHandleIcon);
+
+    function formatDuration(totalMins) {
+      const mins = Math.max(1, Math.round(totalMins));
+      if (mins < 60) return `${mins} min`;
+      const hrs = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return rem === 0 ? `${hrs} hr` : `${hrs} hr ${rem} min`;
+    }
+
+    function bindStrictPinClick(marker, onSelectFn) {
+      const attachDomEvents = () => {
+        const el = marker.getElement();
+        if (!el || el.dataset.boundStrict) return;
+        el.dataset.boundStrict = '1';
+        L.DomEvent.disableClickPropagation(el);
+        el.addEventListener('pointerdown', (ev) => {
+          ev.stopPropagation();
+          ev.preventDefault();
+        });
+        el.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          ev.preventDefault();
+          onSelectFn();
+        });
+      };
+
+      marker.on('add', attachDomEvents);
+      attachDomEvents();
+    }
+
+    function syncMapPinsToActiveGroup() {
+      if (!leafletMap) return;
+      LANDMARKS_CATALOG.forEach(lm => {
+        const marker = markerRefsById[lm.id];
+        if (!marker) return;
+        const shouldShow = activeGroupFilter === 'all' || lm.group === activeGroupFilter;
+        if (shouldShow) {
+          if (!leafletMap.hasLayer(marker)) {
+            marker.addTo(leafletMap);
+            bindStrictPinClick(marker, () => focusExternalLandmark(lm.id));
+          }
+        } else {
+          if (leafletMap.hasLayer(marker)) {
+            leafletMap.removeLayer(marker);
+          }
+        }
+      });
+    }
+
+    function renderSidebarLandmarks() {
+      const listEl = document.getElementById('landmarksList');
+      const items = activeGroupFilter === 'all'
+        ? LANDMARKS_CATALOG
+        : LANDMARKS_CATALOG.filter(lm => lm.group === activeGroupFilter);
+
+      listEl.innerHTML = '';
+      items.forEach(lm => {
+        const row = document.createElement('div');
+        row.className = 'nearby-row' + (selectedDestination && selectedDestination.key === lm.id ? ' active-item' : '');
+        row.id = `row-${lm.id}`;
+        row.onclick = () => focusExternalLandmark(lm.id);
+
+        row.innerHTML = `
+          <div class="nearby-left">
+            <div class="nearby-icon"><span class="material-symbols-outlined">${lm.icon}</span></div>
+            <div>
+              <div class="nearby-title">${lm.title}</div>
+              <div class="nearby-sub">${lm.sub}</div>
+            </div>
+          </div>
+          <span class="nearby-tag">${lm.tag}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function selectLandmarkGroup(groupName, btnEl) {
+      activeGroupFilter = groupName;
+      document.querySelectorAll('#groupFilterPills .group-pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      if (selectedDestination && groupName !== 'all') {
+        const currentLm = LANDMARKS_BY_ID[selectedDestination.key];
+        if (!currentLm || currentLm.group !== groupName) {
+          if (activeRouteLayer && leafletMap) {
+            leafletMap.removeLayer(activeRouteLayer);
+            activeRouteLayer = null;
+          }
+          clearCustomDropMarker();
+          selectedDestination = null;
+          document.getElementById('poiInfoCard').classList.remove('show-card');
+        }
+      }
+
+      syncMapPinsToActiveGroup();
+      renderSidebarLandmarks();
+    }
+
+    function clearCustomDropMarker() {
+      if (customDropMarker && leafletMap) {
+        leafletMap.removeLayer(customDropMarker);
+        customDropMarker = null;
+      }
+    }
+
+    async function resolvePlaceName(lat, lng) {
+      const cacheKey = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+      if (geocodeCache[cacheKey]) return geocodeCache[cacheKey];
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17`;
+        const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+        if (res.ok) {
+          const data = await res.json();
+          const addr = data.address || {};
+          const primary =
+            data.name ||
+            addr.amenity ||
+            addr.shop ||
+            addr.building ||
+            addr.road ||
+            addr.suburb ||
+            'Selected Location';
+          const area = [addr.road, addr.suburb || addr.neighbourhood || 'Maharashtra']
+            .filter((v, i, arr) => v && v !== primary && arr.indexOf(v) === i)
+            .slice(0, 2)
+            .join(' · ');
+          const resolved = { title: primary, sub: area || 'Maharashtra' };
+          geocodeCache[cacheKey] = resolved;
+          return resolved;
+        }
+      } catch (e) {}
+
+      const fallback = {
+        title: 'Selected Map Location',
+        sub: `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`
+      };
+      geocodeCache[cacheKey] = fallback;
+      return fallback;
+    }
+
+    async function handleDoubleTapOnMap(lat, lng) {
+      if (!isInsideMaharashtra(lat, lng)) return;
+
+      initExternalMap();
+      clearCustomDropMarker();
+
+      document.querySelectorAll('#landmarksList .nearby-row').forEach(r => r.classList.remove('active-item'));
+      document.querySelectorAll('.pin-poi').forEach(p => p.classList.remove('active-pin'));
+
+      const tapKey = `dbl-${lat.toFixed(5)}-${lng.toFixed(5)}`;
+      selectedDestination = {
+        key: tapKey,
+        title: 'Selected Location',
+        sub: 'Finding location details...',
+        coords: [lat, lng]
+      };
+
+      const dropIcon = L.divIcon({
+        className: '',
+        html: `<div class="custom-gold-pin pin-custom-drop"><span class="material-symbols-outlined">location_on</span></div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+
+      customDropMarker = L.marker([lat, lng], { icon: dropIcon }).addTo(leafletMap);
+
+      document.getElementById('poiCardTitle').textContent = selectedDestination.title;
+      document.getElementById('poiCardSub').textContent = selectedDestination.sub;
+      document.getElementById('poiInfoCard').classList.add('show-card');
+
+      updateRouteForSelection();
+
+      const place = await resolvePlaceName(lat, lng);
+      if (selectedDestination && selectedDestination.key === tapKey) {
+        selectedDestination.title = place.title;
+        selectedDestination.sub = place.sub;
+        document.getElementById('poiCardTitle').textContent = place.title;
+        document.getElementById('poiCardSub').textContent = place.sub;
+      }
+    }
+
+    function initExternalMap() {
+      if (leafletMap) {
+        syncMapPinsToActiveGroup();
+        renderSidebarLandmarks();
+        return;
+      }
+
+      leafletMap = L.map('externalDarkMap', {
+        center: PROJECT_COORD,
+        zoom: 14,
+        zoomControl: true,
+        doubleClickZoom: false
+      });
+
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(leafletMap);
+
+      const projectIcon = L.divIcon({
+        className: '',
+        html: `<div class="custom-gold-pin pin-project" title="Kanakia Privasaa · 6VM2+VF"><img src="map_icon.png" alt="Kanakia Privasaa" onerror="this.onerror=null; this.src='logo_small.png';" /></div>`,
+        iconSize: [44, 44],
+        iconAnchor: [22, 22]
+      });
+
+      const projectMarker = L.marker(PROJECT_COORD, { icon: projectIcon }).addTo(leafletMap);
+      bindStrictPinClick(projectMarker, () => resetExternalMap());
+
+      LANDMARKS_CATALOG.forEach(lm => {
+        const markerIcon = L.divIcon({
+          className: '',
+          html: `<div class="custom-gold-pin pin-poi" id="pin-${lm.id}" title="${lm.title}"><span class="material-symbols-outlined">${lm.icon}</span></div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+
+        const marker = L.marker(lm.coords, { icon: markerIcon }).addTo(leafletMap);
+        markerRefsById[lm.id] = marker;
+        bindStrictPinClick(marker, () => focusExternalLandmark(lm.id));
+      });
+
+      leafletMap.on('dblclick', (e) => {
+        handleDoubleTapOnMap(e.latlng.lat, e.latlng.lng);
+      });
+
+      renderSidebarLandmarks();
+    }
+
+    function calculatePathDistanceKm(latLngs) {
+      let meters = 0;
+      for (let i = 0; i < latLngs.length - 1; i++) {
+        meters += L.latLng(latLngs[i]).distanceTo(L.latLng(latLngs[i + 1]));
+      }
+      return meters / 1000;
+    }
+
+    async function queryOsrmProfile(profile, start, end) {
+      const url = `https://router.project-osrm.org/route/v1/${profile}/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('OSRM error');
+      const data = await res.json();
+      if (data.routes && data.routes.length > 0) {
+        const r = data.routes[0];
+        return {
+          coords: r.geometry.coordinates.map(c => [c[1], c[0]]),
+          km: r.distance / 1000,
+          durationSec: r.duration
+        };
+      }
+      throw new Error('No route');
+    }
+
+    async function fetchRoadRoute(start, end, mode) {
+      const cfg = MODE_PROFILES[mode] || MODE_PROFILES.driving;
+      let routeData = null;
+
+      try {
+        routeData = await queryOsrmProfile(cfg.osrmProfile, start, end);
+      } catch (e) {
+        if (cfg.osrmProfile !== 'driving') {
+          try {
+            routeData = await queryOsrmProfile('driving', start, end);
+          } catch (e2) {}
+        }
+      }
+
+      if (routeData && routeData.coords && routeData.coords.length >= 2) {
+        const km = Math.max(0.1, routeData.km);
+        const mins = mode === 'driving'
+          ? Math.max(1, Math.round(routeData.durationSec / 60))
+          : Math.max(1, Math.round((km / cfg.speedKmh) * 60));
+        return { coords: routeData.coords, km, mins };
+      }
+
+      const fallbackCoords = [start, end];
+      const km = Math.max(0.1, calculatePathDistanceKm(fallbackCoords) * 1.25);
+      const mins = Math.max(1, Math.round((km / cfg.speedKmh) * 60));
+      return { coords: fallbackCoords, km, mins };
+    }
+
+    function drawAnimatedRoadLine(coords, mode) {
+      if (activeRouteLayer) {
+        leafletMap.removeLayer(activeRouteLayer);
+        activeRouteLayer = null;
+      }
+      if (routeAnimTimer) {
+        clearInterval(routeAnimTimer);
+        routeAnimTimer = null;
+      }
+      if (!coords || coords.length < 2) return;
+
+      const profileConfig = MODE_PROFILES[mode] || MODE_PROFILES.driving;
+      activeRouteLayer = L.polyline([coords[0]], {
+        color: profileConfig.color,
+        weight: 4.5,
+        opacity: 0.96,
+        dashArray: profileConfig.dash,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(leafletMap);
+
+      const totalPts = coords.length;
+      const steps = Math.min(60, Math.max(15, totalPts));
+      const stepTime = 850 / steps;
+      let step = 0;
+
+      routeAnimTimer = setInterval(() => {
+        step++;
+        const endIdx = Math.min(totalPts, Math.max(2, Math.ceil((step / steps) * totalPts)));
+        activeRouteLayer.setLatLngs(coords.slice(0, endIdx));
+        if (endIdx >= totalPts) {
+          activeRouteLayer.setLatLngs(coords);
+          clearInterval(routeAnimTimer);
+          routeAnimTimer = null;
+        }
+      }, stepTime);
+    }
+
+    async function updateRouteForSelection() {
+      if (!selectedDestination) return;
+      const dest = selectedDestination;
+
+      const profileConfig = MODE_PROFILES[activeTravelMode] || MODE_PROFILES.driving;
+      document.getElementById('metricDuration').textContent = 'Calculating...';
+      document.getElementById('metricDistance').textContent = '--';
+
+      const result = await fetchRoadRoute(PROJECT_COORD, dest.coords, activeTravelMode);
+      if (!selectedDestination || selectedDestination.key !== dest.key) return;
+
+      document.getElementById('metricDuration').textContent = formatDuration(result.mins);
+      document.getElementById('metricDistance').textContent = `${result.km.toFixed(1)} km`;
+      document.getElementById('metricModeNote').textContent = `${profileConfig.label} · From Kanakia Privasaa`;
+
+      drawAnimatedRoadLine(result.coords, activeTravelMode);
+    }
+
+    function selectTravelMode(mode, btnEl) {
+      activeTravelMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      updateRouteForSelection();
+    }
+
+    function focusExternalLandmark(id) {
+      initExternalMap();
+      clearCustomDropMarker();
+      const lm = LANDMARKS_BY_ID[id];
+      if (!lm) return;
+
+      selectedDestination = {
+        key: lm.id,
+        title: lm.title,
+        sub: lm.sub,
+        coords: lm.coords
+      };
+
+      document.querySelectorAll('#landmarksList .nearby-row').forEach(r => {
+        r.classList.toggle('active-item', r.id === 'row-' + id);
+      });
+
+      document.querySelectorAll('.pin-poi').forEach(p => {
+        p.classList.toggle('active-pin', p.id === 'pin-' + id);
+      });
+
+      document.getElementById('poiCardTitle').textContent = lm.title;
+      document.getElementById('poiCardSub').textContent = lm.sub;
+      document.getElementById('poiInfoCard').classList.add('show-card');
+
+      const bounds = L.latLngBounds([PROJECT_COORD, lm.coords]);
+      leafletMap.fitBounds(bounds, { padding: [70, 70], maxZoom: 16, animate: true });
+
+      updateRouteForSelection();
+    }
+
+    function resetExternalMap() {
+      selectedDestination = null;
+      clearCustomDropMarker();
+      if (activeRouteLayer && leafletMap) {
+        leafletMap.removeLayer(activeRouteLayer);
+        activeRouteLayer = null;
+      }
+      if (routeAnimTimer) {
+        clearInterval(routeAnimTimer);
+        routeAnimTimer = null;
+      }
+      document.querySelectorAll('#landmarksList .nearby-row').forEach(r => r.classList.remove('active-item'));
+      document.querySelectorAll('.pin-poi').forEach(p => p.classList.remove('active-pin'));
+      document.getElementById('poiInfoCard').classList.remove('show-card');
+      if (leafletMap) {
+        leafletMap.setView(PROJECT_COORD, 14, { animate: true });
+      }
+    }
+
+    // =========================================================================
+    // 360° SEQUENCE ENGINE
+    // =========================================================================
+    const CONFIG = {
+      folderPath: '360_video/',
+      filePrefix: '360 video_',
+      fileExtension: '.jpg',
+      startFrame: 0,
+      totalFrames: 90,
+      padZeros: 5,
+      fps: 24
+    };
+
+    const canvas = document.getElementById('renderCanvas');
+    const ctx = canvas.getContext('2d');
+    const playBtn = document.getElementById('playBtn');
+    const playIcon = document.getElementById('playIcon');
+    const scrubBar = document.getElementById('scrubBar');
+    const viewport = document.getElementById('viewport');
+    const loader = document.getElementById('loader');
+    const loaderFill = document.getElementById('loaderFill');
+    const loaderText = document.getElementById('loaderText');
+    const swipeHint = document.getElementById('swipeHint');
+
+    scrubBar.max = CONFIG.totalFrames - 1;
+    const images = [];
+    let loadedCount = 0; let currentFrame = 0; let isPlaying = false;
+    let isUserInteracting = false; let animationId = null; let lastFrameTime = 0;
+
+    function buildPath(index) {
+      const frameNum = CONFIG.startFrame + index;
+      const paddedNum = String(frameNum).padStart(CONFIG.padZeros, '0');
+      return `${CONFIG.folderPath}${CONFIG.filePrefix}${paddedNum}${CONFIG.fileExtension}`;
+    }
+
+    function resizeCanvas() {
+      const rect = viewport.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      drawFrame(Math.round(currentFrame));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 100));
+
+    function drawFrame(index) {
+      const img = images[index]; if (!img || !img.complete || img.naturalWidth === 0) return;
+      const cw = canvas.width; const ch = canvas.height; const iw = img.naturalWidth; const ih = img.naturalHeight;
+      const scale = Math.max(cw / iw, ch / ih); const x = (cw - iw * scale) * 0.5; const y = (ch - ih * scale) * 0.5;
+      ctx.clearRect(0, 0, cw, ch); ctx.drawImage(img, x, y, iw * scale, ih * scale);
+    }
+
+    function setFrame(targetFrame) {
+      let wrapped = targetFrame % CONFIG.totalFrames; if (wrapped < 0) wrapped += CONFIG.totalFrames;
+      currentFrame = wrapped; const frameIndex = Math.floor(currentFrame);
+      drawFrame(frameIndex); scrubBar.value = frameIndex;
+    }
+
+    function preloadImages() {
+      resizeCanvas();
+      for (let i = 0; i < CONFIG.totalFrames; i++) {
+        const img = new Image(); img.src = buildPath(i);
+        img.onload = () => {
+          loadedCount++; const percent = Math.round((loadedCount / CONFIG.totalFrames) * 100);
+          loaderFill.style.width = `${percent}%`; loaderText.textContent = `Loading 360° Renders · ${percent}%`;
+          if (i === 0) drawFrame(0);
+          if (loadedCount === CONFIG.totalFrames) setTimeout(() => loader.classList.add('hidden'), 200);
+        };
+        img.onerror = () => { loadedCount++; if (loadedCount === CONFIG.totalFrames) loader.classList.add('hidden'); };
+        images.push(img);
+      }
+    }
+
+    function hideSwipeHint() { if (!swipeHint.classList.contains('fade-out')) swipeHint.classList.add('fade-out'); }
+    function playLoop(timestamp) { if (!isPlaying) return; const interval = 1000 / CONFIG.fps; if (timestamp - lastFrameTime >= interval) { setFrame(currentFrame + 1); lastFrameTime = timestamp; } animationId = requestAnimationFrame(playLoop); }
+    function startPlayback() { hideSwipeHint(); isPlaying = true; playIcon.textContent = 'pause'; lastFrameTime = performance.now(); animationId = requestAnimationFrame(playLoop); }
+    function pausePlayback() { isPlaying = false; playIcon.textContent = 'play_arrow'; if (animationId) cancelAnimationFrame(animationId); }
+
+    playBtn.addEventListener('click', (e) => { e.stopPropagation(); if (isPlaying) pausePlayback(); else startPlayback(); });
+    scrubBar.addEventListener('input', () => { hideSwipeHint(); isUserInteracting = true; if (isPlaying) pausePlayback(); setFrame(parseInt(scrubBar.value, 10)); });
+    scrubBar.addEventListener('change', () => { isUserInteracting = false; });
+
+    let touchStartX = 0; let touchStartFrame = 0;
+    viewport.addEventListener('touchstart', (e) => { hideSwipeHint(); isUserInteracting = true; touchStartX = e.touches[0].clientX; touchStartFrame = currentFrame; if (isPlaying) pausePlayback(); }, { passive: true });
+    viewport.addEventListener('touchmove', (e) => { if (!isUserInteracting) return; const diffX = e.touches[0].clientX - touchStartX; const framesPerPixel = CONFIG.totalFrames / Math.min(window.innerWidth * 0.85, 650); setFrame(touchStartFrame - (diffX * framesPerPixel)); }, { passive: true });
+    viewport.addEventListener('touchend', () => { isUserInteracting = false; });
+
+    let isMouseDown = false; let mouseStartX = 0; let mouseStartFrame = 0;
+    viewport.addEventListener('mousedown', (e) => { hideSwipeHint(); isMouseDown = true; isUserInteracting = true; mouseStartX = e.clientX; mouseStartFrame = currentFrame; if (isPlaying) pausePlayback(); });
+    window.addEventListener('mousemove', (e) => { if (!isMouseDown) return; const diffX = e.clientX - mouseStartX; const framesPerPixel = CONFIG.totalFrames / Math.min(window.innerWidth * 0.65, 800); setFrame(mouseStartFrame - (diffX * framesPerPixel)); });
+    window.addEventListener('mouseup', () => { if (isMouseDown) { isMouseDown = false; isUserInteracting = false; } });
+
+    preloadImages();
+  </script>
+</body>
+</html>
