@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#121417" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KANAKIA PRIVASAA — BORIVALI | Interactive 360°</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+  <style>
+    :root {
+      --ink-dark: #121417;
+      --ink-charcoal: #1c1f24;
+      --paper-sand: #f4efe6;
+      --paper-card: #ffffff;
+      --hairline-light: rgba(18, 20, 23, 0.12);
+      --hairline-dark: rgba(244, 239, 230, 0.14);
+      --accent-bronze: #b6893b;
+      --accent-gold: #d8b26e;
+      --text-slate: #5a606a;
+      --text-muted: #9aa1ac;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+    body, html { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background-color: var(--ink-dark); color: var(--paper-sand); }
+
+    /* INTRO VIDEO */
+    #introLoadingScreen { position: fixed; inset: 0; background: #0b0c0e; z-index: 99999; display: flex; align-items: center; justify-content: center; transition: opacity 0.65s ease; }
+    #introLoadingScreen.hidden { opacity: 0; pointer-events: none; }
+    #introVideo { width: 100%; height: 100%; object-fit: cover; }
+    .skip-intro-btn { position: absolute; bottom: 28px; right: 28px; padding: 10px 22px; background: rgba(18,20,23,0.82); color: var(--paper-sand); border: 1px solid rgba(216,178,110,0.55); border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(10px); }
+    .skip-intro-btn:hover { background: var(--accent-gold); color: var(--ink-dark); }
+
+    .app-container { position: relative; width: 100vw; height: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--ink-dark); }
+
+    /* HEADER */
+    .top-header { position: relative; height: 64px; padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 8px; background: var(--ink-charcoal); border-bottom: 1px solid var(--hairline-dark); display: flex; align-items: center; justify-content: space-between; z-index: 120; flex-shrink: 0; }
+    .brand-block { display: flex; align-items: center; gap: 12px; }
+    .brand-logo-box { height: 40px; width: 44px; padding: 4px; background: var(--paper-sand); color: var(--ink-dark); border: 1px solid rgba(216,178,110,0.45); border-radius: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .brand-logo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .brand-logo-fallback { font-family: var(--font-serif); font-weight: 700; font-size: 21px; color: var(--ink-dark); line-height: 1; }
+    .brand-titles { display: flex; flex-direction: column; justify-content: center; }
+    .brand-name { font-size: 13px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase; color: var(--paper-sand); line-height: 1.15; }
+    .brand-sub { font-size: 10px; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase; color: var(--accent-gold); margin-top: 2px; }
+
+    .nav-pills { display: flex; align-items: center; gap: 4px; background: rgba(18,20,23,0.72); border: 1px solid var(--hairline-dark); padding: 4px; border-radius: 999px; overflow-x: auto; max-width: 62vw; }
+    .nav-pill-btn { border: none; background: transparent; color: var(--text-muted); padding: 7px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; display: flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    .nav-pill-btn:hover { color: var(--paper-sand); }
+    .nav-pill-btn.active { background: var(--accent-gold); color: var(--ink-dark); }
+    .nav-pill-btn .material-symbols-outlined { font-size: 15px; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hairline-dark); background: rgba(244,239,230,0.05); color: var(--paper-sand); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; }
+    .icon-btn:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .icon-btn .material-symbols-outlined { font-size: 18px; }
+
+    /* HOME 360 */
+    .workspace { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .stage-column { position: relative; flex: 1; min-height: 0; background: #0c0e11; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .video-viewport { position: relative; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .video-viewport:active { cursor: grabbing; }
+    canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+
+    .swipe-hint { position: absolute; top: 16px; left: 16px; background: rgba(18,20,23,0.78); border: 1px solid var(--hairline-dark); color: var(--paper-sand); padding: 6px 14px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; z-index: 25; pointer-events: none; backdrop-filter: blur(10px); transition: opacity 0.35s ease; }
+    .swipe-hint.fade-out { opacity: 0; }
+    .swipe-hint .material-symbols-outlined { font-size: 15px; color: var(--accent-gold); }
+
+    @keyframes walkthroughGlowBlink {
+      0%, 100% { box-shadow: 0 0 8px rgba(216,178,110,0.35), 0 0 18px rgba(216,178,110,0.22); border-color: rgba(216,178,110,0.65); }
+      50% { box-shadow: 0 0 14px rgba(216,178,110,0.85), 0 0 30px rgba(216,178,110,0.52); border-color: #f0cf8d; }
+    }
+    .walkthrough-btn { position: absolute; top: 16px; right: 16px; z-index: 32; padding: 9px 18px; border-radius: 999px; border: 1.5px solid var(--accent-gold); background: rgba(18,20,23,0.88); color: var(--paper-sand); font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; backdrop-filter: blur(10px); animation: walkthroughGlowBlink 2.2s ease-in-out infinite; transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease; }
+    .walkthrough-btn:hover { background: var(--accent-gold); color: var(--ink-dark); transform: scale(1.04); }
+    .walkthrough-btn .material-symbols-outlined { font-size: 17px; color: var(--accent-gold); }
+    .walkthrough-btn:hover .material-symbols-outlined { color: var(--ink-dark); }
+
+    .walkthrough-modal { position: fixed; inset: 0; z-index: 10050; background: rgba(8,9,12,0.96); display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(8px); }
+    .walkthrough-modal.active { display: flex; }
+    .walkthrough-modal video { width: 100%; max-width: 1180px; max-height: 82vh; border: 1px solid rgba(216,178,110,0.45); background: #000; box-shadow: 0 24px 70px rgba(0,0,0,0.85); }
+    .walkthrough-close { position: absolute; top: 22px; right: 22px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--hairline-dark); background: rgba(244,239,230,0.12); color: var(--paper-sand); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 25; }
+    .walkthrough-close:hover { background: var(--accent-gold); color: var(--ink-dark); }
+
+    .loader-overlay { position: absolute; inset: 0; background: rgba(18,20,23,0.94); z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; transition: opacity 0.4s ease; }
+    .loader-overlay.hidden { opacity: 0; pointer-events: none; }
+    .loader-bar-bg { width: 220px; height: 3px; background: rgba(244,239,230,0.14); overflow: hidden; }
+    .loader-bar-fill { width: 0%; height: 100%; background: var(--accent-gold); transition: width 0.1s ease; }
+    .loader-text { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+
+    .video-controller-bar { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 420px; background: rgba(18,20,23,0.86); border: 1px solid var(--hairline-dark); backdrop-filter: blur(12px); padding: 8px 16px 8px 9px; border-radius: 999px; display: flex; align-items: center; gap: 12px; z-index: 30; }
+    .play-pause-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--accent-gold); color: var(--ink-dark); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .scrub-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 3px; background: rgba(244,239,230,0.22); border-radius: 999px; outline: none; cursor: pointer; }
+    .scrub-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--accent-gold); border: 2px solid var(--ink-dark); cursor: pointer; }
+
+    /* OVERVIEW DRAWER */
+    .overview-drawer { background: var(--paper-sand); color: var(--ink-dark); border-top: 1px solid var(--hairline-light); height: 42%; min-height: 240px; overflow-y: auto; flex-shrink: 0; }
+    .overview-content { padding: 20px 22px 28px; }
+    .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 2.4px; text-transform: uppercase; color: var(--accent-bronze); margin-bottom: 6px; }
+    .editorial-heading { font-family: var(--font-serif); font-size: 32px; font-weight: 700; line-height: 1.05; color: var(--ink-dark); margin-bottom: 10px; }
+    .editorial-lead { font-size: 13px; line-height: 1.58; color: var(--text-slate); margin-bottom: 18px; }
+    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-box { background: var(--paper-card); border: 1px solid var(--hairline-light); padding: 12px; }
+    .stat-val { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--ink-dark); line-height: 1.1; }
+    .stat-lbl { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-slate); margin-top: 4px; }
+    .section-label { font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-dark); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--hairline-light); }
+    .amenities-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .amenity-chip { font-size: 11px; font-weight: 600; color: var(--ink-dark); background: #e6dfd1; padding: 6px 11px; border-radius: 2px; }
+
+    /* FULL PAGES */
+    .full-page { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; z-index: 110; display: none; flex-direction: column; overflow: hidden; }
+    .full-page.active { display: flex; }
+    .page-bar { height: 48px; padding: 0 22px; display: flex; align-items: center; justify-content: flex-start; flex-shrink: 0; }
+
+    /* FLOORS PAGE */
+    #page-floors { background: var(--ink-dark); color: var(--paper-sand); }
+    #page-floors .page-bar { background: var(--ink-charcoal); border-bottom: 1px solid var(--hairline-dark); }
+    .floors-stage { position: relative; flex: 1; min-height: 0; width: 100%; height: 100%; background: #0d1014; padding: 0; overflow: hidden; }
+    .floor-stack { position: relative; width: 100%; height: 100%; background: #14181e; overflow: hidden; cursor: default; }
+    .floor-stack.over-floor { cursor: pointer; }
+    .floor-base-img, .floor-mask-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+    .floor-masks-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+    .floor-mask-img { opacity: 0; transition: opacity 0.14s ease, filter 0.14s ease; filter: sepia(100%) saturate(420%) hue-rotate(8deg) brightness(1.08); mix-blend-mode: screen; }
+    .floor-mask-img.hover-mask { opacity: 0.72; }
+    .floor-mask-img.locked-mask { opacity: 0.94; filter: sepia(100%) saturate(540%) hue-rotate(12deg) brightness(1.2); }
+
+    .floor-hover-badge { position: absolute; top: 14px; left: 14px; z-index: 25; background: rgba(18,20,23,0.9); border: 1px solid rgba(216,178,110,0.55); color: var(--accent-gold); padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; pointer-events: none; backdrop-filter: blur(8px); }
+
+    .floor-rail-badges { position: absolute; inset: 0; z-index: 26; pointer-events: none; }
+    .floor-rail-badge { position: absolute; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(244,239,230,0.35); background: rgba(18,20,23,0.88); color: var(--paper-sand); font-size: 9px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; transition: all 0.14s ease; }
+    .floor-rail-badge:hover, .floor-rail-badge.hover-badge { background: rgba(216,178,110,0.32); border-color: var(--accent-gold); color: var(--accent-gold); transform: translateY(-50%) scale(1.18); z-index: 30; }
+    .floor-rail-badge.locked-badge { background: var(--accent-gold); border-color: var(--accent-gold); color: var(--ink-dark); transform: translateY(-50%) scale(1.24); z-index: 32; }
+    .floor-rail-badge.locked-badge::before, .floor-rail-badge.hover-badge::before { content: ""; position: absolute; left: -10px; top: 50%; width: 9px; height: 2px; background: var(--accent-gold); transform: translateY(-50%); pointer-events: none; }
+
+    .floor-scroll-slider-wrap { position: absolute; top: 50%; transform: translateY(-50%); left: 62%; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 6px; background: rgba(18,20,23,0.8); border: 1px solid rgba(216,178,110,0.45); border-radius: 999px; backdrop-filter: blur(8px); pointer-events: auto; }
+    .floor-scroll-tag { font-size: 9px; font-weight: 800; color: var(--accent-gold); letter-spacing: 0.6px; user-select: none; }
+    .floor-vertical-slider { writing-mode: vertical-lr; direction: rtl; width: 24px; height: 220px; cursor: pointer; accent-color: var(--accent-gold); background: transparent; touch-action: none; }
+
+    .floor-floating-card { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); z-index: 34; width: 238px; background: rgba(18,20,23,0.94); border: 1px solid rgba(216,178,110,0.62); color: var(--paper-sand); padding: 13px 15px; backdrop-filter: blur(12px); box-shadow: 0 12px 30px rgba(0,0,0,0.6); transition: top 0.14s ease-out, left 0.14s ease-out; }
+    .floor-floating-card::after { content: ""; position: absolute; right: -18px; top: 50%; width: 18px; height: 2px; background: var(--accent-gold); transform: translateY(-50%); pointer-events: none; }
+    .floor-floating-title { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: #fff; line-height: 1.1; }
+    .floor-floating-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .floor-floating-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hairline-dark); }
+    .floor-floating-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+    .floor-floating-val { font-size: 12px; font-weight: 700; color: var(--accent-gold); margin-top: 2px; }
+    .floor-plan-btn { margin-top: 10px; width: 100%; padding: 9px 12px; border: none; background: var(--accent-gold); color: var(--ink-dark); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    .floor-plan-btn:hover { background: var(--paper-sand); }
+
+    @media (max-width: 720px) {
+      .floor-scroll-slider-wrap { left: auto !important; right: 10px; }
+      .floor-vertical-slider { height: 170px; }
+      .floor-floating-card { width: 196px; padding: 10px 12px; left: 10px !important; top: auto !important; bottom: 12px !important; transform: none !important; }
+      .floor-floating-card::after { display: none; }
+    }
+
+    /* 360 VR INTERIOR MODAL */
+    .vr360-modal { position: fixed; inset: 0; z-index: 10060; background: #08090c; display: none; flex-direction: column; }
+    .vr360-modal.active { display: flex; }
+    .vr360-topbar { height: 54px; padding: 0 18px; background: rgba(18,20,23,0.96); border-bottom: 1px solid var(--hairline-dark); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+    .vr360-title { font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: var(--accent-gold); }
+    .vr360-rooms { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    .vr360-room-btn { border: 1px solid var(--hairline-dark); background: rgba(244,239,230,0.06); color: var(--paper-sand); padding: 6px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+    .vr360-room-btn:hover, .vr360-room-btn.active { background: var(--accent-gold); color: var(--ink-dark); border-color: var(--accent-gold); }
+    .vr360-close-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--hairline-dark); background: rgba(244,239,230,0.1); color: var(--paper-sand); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .vr360-close-btn:hover { background: var(--accent-gold); color: var(--ink-dark); }
+    #vrPanoramaContainer { flex: 1; width: 100%; height: 100%; background: #0d1014; }
+
+    /* MAP PAGE */
+    #page-map { background: var(--ink-dark); color: var(--paper-sand); }
+    #page-map .page-bar { background: var(--ink-charcoal); border-bottom: 1px solid var(--hairline-dark); }
+    .map-page-split { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .map-canvas-wrap { position: relative; flex: 1; min-height: 0; width: 100%; background: #14171c; }
+    #externalDarkMap { width: 100%; height: 100%; z-index: 5; background: #14171c; }
+    .osm-architectural-tiles .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(86%) contrast(108%) saturate(58%); }
+    .leaflet-control-zoom a { background: var(--ink-charcoal) !important; color: var(--accent-gold) !important; border-color: var(--hairline-dark) !important; }
+    .leaflet-control-zoom a:hover { background: var(--accent-gold) !important; color: var(--ink-dark) !important; }
+    .leaflet-control-attribution { background: rgba(18,20,23,0.82) !important; color: var(--text-muted) !important; font-size: 9px !important; }
+    .leaflet-control-attribution a { color: var(--accent-gold) !important; }
+    #externalDarkMap .leaflet-marker-pane { z-index: 700 !important; }
+    #externalDarkMap .leaflet-marker-icon { cursor: pointer !important; pointer-events: auto !important; }
+
+    .custom-gold-pin { display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 800; cursor: pointer !important; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .pin-project { width: 44px; height: 44px; padding: 5px; background: var(--paper-sand); color: var(--ink-dark); border: 2.5px solid var(--accent-gold); box-shadow: 0 0 0 6px rgba(216,178,110,0.3), 0 8px 20px rgba(0,0,0,0.75); overflow: hidden; }
+    .pin-project img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .pin-poi { width: 32px; height: 32px; background: var(--ink-charcoal); color: var(--accent-gold); border: 1.5px solid var(--accent-gold); box-shadow: 0 6px 16px rgba(0,0,0,0.65); }
+    .pin-poi:hover, .pin-poi.active-pin { background: var(--accent-gold); color: var(--ink-dark); transform: scale(1.16); box-shadow: 0 0 0 6px rgba(216,178,110,0.35), 0 8px 20px rgba(0,0,0,0.8); }
+    .pin-custom-drop { width: 34px; height: 34px; background: var(--accent-gold); color: var(--ink-dark); border: 2px solid #fff; box-shadow: 0 0 0 6px rgba(216,178,110,0.35), 0 8px 20px rgba(0,0,0,0.8); }
+    .custom-gold-pin .material-symbols-outlined { font-size: 17px; pointer-events: none; }
+
+    .map-tap-hint { position: absolute; top: 14px; left: 52px; z-index: 25; background: rgba(18,20,23,0.88); border: 1px solid var(--hairline-dark); color: var(--paper-sand); padding: 7px 13px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; pointer-events: none; backdrop-filter: blur(10px); }
+    .map-tap-hint .material-symbols-outlined { font-size: 14px; color: var(--accent-gold); }
+    .map-reset-chip { position: absolute; top: 14px; right: 14px; z-index: 25; background: rgba(18,20,23,0.9); border: 1px solid rgba(216,178,110,0.45); color: var(--paper-sand); padding: 7px 14px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; backdrop-filter: blur(10px); }
+    .map-reset-chip:hover { background: var(--accent-gold); color: var(--ink-dark); }
+
+    .poi-info-card { position: absolute; bottom: 18px; left: 18px; background: rgba(18,20,23,0.96); border: 1px solid rgba(216,178,110,0.55); color: var(--paper-sand); padding: 15px 18px; width: calc(100% - 36px); max-width: 370px; z-index: 30; opacity: 0; pointer-events: none; transform: translateY(12px); transition: all 0.25s ease; backdrop-filter: blur(14px); }
+    .poi-info-card.show-card { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .poi-card-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #fff; line-height: 1.15; }
+    .poi-card-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.8px; margin-top: 3px; }
+    .mode-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 6px; border: 1px solid var(--hairline-dark); }
+    .mode-btn { border: none; background: transparent; color: var(--text-muted); padding: 7px 6px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: all 0.2s ease; }
+    .mode-btn:hover { color: var(--paper-sand); }
+    .mode-btn.active { background: var(--accent-gold); color: var(--ink-dark); }
+    .mode-btn .material-symbols-outlined { font-size: 15px; }
+    .route-metrics-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hairline-dark); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .metric-duration { font-size: 18px; font-weight: 800; color: var(--accent-gold); }
+    .metric-distance { font-size: 12px; font-weight: 700; color: var(--paper-sand); }
+    .metric-mode-note { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.2px; }
+
+    .drawer-shell { position: relative; display: flex; flex-shrink: 0; height: 46%; min-height: 270px; transition: height 0.28s ease, min-height 0.28s ease, width 0.28s ease; }
+    .drawer-shell.collapsed { height: 0 !important; min-height: 0 !important; }
+    .drawer-edge-handle { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); z-index: 45; height: 28px; padding: 0 14px; background: var(--ink-charcoal); color: var(--accent-gold); border: 1px solid rgba(216,178,110,0.55); border-bottom: none; border-radius: 10px 10px 0 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; box-shadow: 0 -4px 14px rgba(0,0,0,0.45); }
+    .drawer-edge-handle:hover { background: var(--accent-gold); color: var(--ink-dark); }
+    .drawer-edge-handle .material-symbols-outlined { font-size: 18px; }
+    .landmarks-sidebar { width: 100%; height: 100%; background: var(--paper-sand); color: var(--ink-dark); border-top: 1px solid var(--hairline-light); overflow-y: auto; padding: 18px 20px 26px; transition: opacity 0.2s ease; }
+    .drawer-shell.collapsed .landmarks-sidebar { opacity: 0; padding: 0; overflow: hidden; pointer-events: none; }
+    .group-filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .group-pill { border: 1px solid var(--hairline-light); background: var(--paper-card); color: var(--ink-dark); padding: 6px 11px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s ease; }
+    .group-pill:hover { border-color: var(--accent-bronze); }
+    .group-pill.active { background: var(--ink-dark); color: var(--accent-gold); border-color: var(--ink-dark); }
+    .nearby-list { display: flex; flex-direction: column; gap: 8px; }
+    .nearby-row { display: flex; align-items: center; justify-content: space-between; background: var(--paper-card); border: 1px solid var(--hairline-light); padding: 10px 14px; cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease; }
+    .nearby-row:hover, .nearby-row.active-item { border-color: var(--accent-bronze); background: #fffdf9; }
+    .nearby-left { display: flex; align-items: center; gap: 12px; }
+    .nearby-icon { width: 32px; height: 32px; background: var(--ink-dark); color: var(--accent-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nearby-icon .material-symbols-outlined { font-size: 16px; }
+    .nearby-title { font-size: 13px; font-weight: 700; color: var(--ink-dark); }
+    .nearby-sub { font-size: 11px; color: var(--text-slate); }
+    .nearby-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-bronze); flex-shrink: 0; margin-left: 10px; }
+
+    /* GALLERY PAGE */
+    #page-gallery { background: var(--paper-sand); color: var(--ink-dark); overflow-y: auto; }
+    #page-gallery .page-bar { background: #ece5d8; border-bottom: 1px solid var(--hairline-light); position: sticky; top: 0; z-index: 20; }
+    .full-gallery-inner { max-width: 1320px; width: 100%; margin: 0 auto; padding: 26px 24px 56px; }
+    .gallery-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; margin-bottom: 20px; }
+    .gallery-filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn { border: 1px solid var(--hairline-light); background: var(--paper-card); color: var(--ink-dark); padding: 8px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.2s ease; }
+    .filter-btn:hover { border-color: var(--accent-bronze); }
+    .filter-btn.active { background: var(--ink-dark); color: var(--accent-gold); border-color: var(--ink-dark); }
+    .gallery-count-label { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-slate); }
+    .full-gallery-grid { column-count: 3; column-gap: 18px; }
+    @media (max-width: 960px) { .full-gallery-grid { column-count: 2; } }
+    @media (max-width: 580px) { .full-gallery-grid { column-count: 1; } }
+    .gallery-photo-card { break-inside: avoid; margin-bottom: 18px; background: var(--paper-card); border: 1px solid var(--hairline-light); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+    .gallery-photo-card:hover { transform: translateY(-3px); border-color: var(--accent-bronze); box-shadow: 0 12px 28px rgba(18,20,23,0.12); }
+    .gallery-thumb-box { width: 100%; background: #181a1e; overflow: hidden; position: relative; }
+    .gallery-thumb-box img { width: 100%; height: auto; display: block; }
+    .gallery-card-meta { padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .gallery-photo-title { font-size: 13px; font-weight: 700; color: var(--ink-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gallery-photo-cat { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-bronze); flex-shrink: 0; }
+
+    /* LIGHTBOX */
+    .gallery-lightbox { position: fixed; inset: 0; background: rgba(10,11,14,0.96); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(8px); user-select: none; }
+    .gallery-lightbox.active { display: flex; }
+    .lightbox-stage { position: relative; width: 100%; max-width: 92vw; height: 74vh; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+    .gallery-lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid var(--hairline-dark); box-shadow: 0 20px 60px rgba(0,0,0,0.75); transform-origin: center center; transition: transform 0.14s ease-out; cursor: zoom-in; }
+    .gallery-lightbox img.zoomed { cursor: grab; transition: none; }
+    .gallery-lightbox img.zoomed:active { cursor: grabbing; }
+    .lightbox-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(216,178,110,0.45); background: rgba(18,20,23,0.82); color: var(--paper-sand); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 20; }
+    .lightbox-nav-btn:hover { background: var(--accent-gold); color: var(--ink-dark); }
+    .lightbox-prev { left: 10px; }
+    .lightbox-next { right: 10px; }
+    .lightbox-zoom-bar { position: absolute; top: 22px; left: 22px; display: flex; align-items: center; gap: 6px; background: rgba(18,20,23,0.85); border: 1px solid var(--hairline-dark); padding: 5px 10px; border-radius: 999px; z-index: 25; }
+    .zoom-ctrl-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(244,239,230,0.08); color: var(--paper-sand); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .zoom-ctrl-btn:hover { background: var(--accent-gold); color: var(--ink-dark); }
+    .zoom-level-text { font-size: 11px; font-weight: 800; color: var(--accent-gold); min-width: 38px; text-align: center; }
+    .lightbox-360-btn { position: absolute; top: 22px; right: 76px; z-index: 25; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--accent-gold); background: var(--accent-gold); color: var(--ink-dark); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; display: none; align-items: center; gap: 6px; cursor: pointer; animation: walkthroughGlowBlink 2.2s ease-in-out infinite; }
+    .lightbox-360-btn:hover { background: var(--paper-sand); }
+    .lightbox-footer { margin-top: 12px; display: flex; align-items: center; gap: 14px; }
+    .lightbox-caption { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent-gold); }
+    .lightbox-counter { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .lightbox-close { position: absolute; top: 22px; right: 22px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--hairline-dark); background: rgba(244,239,230,0.1); color: var(--paper-sand); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 25; }
+    .lightbox-close:hover { background: var(--accent-gold); color: var(--ink-dark); }
+
+    @media (min-width: 860px) and (orientation: landscape) {
+      .workspace { flex-direction: row; }
+      .stage-column { flex: 1.35; height: 100%; }
+      .overview-drawer { width: 420px; max-width: 40vw; height: 100%; border-top: none; border-left: 1px solid var(--hairline-light); }
+      .overview-content { padding: 26px 28px 34px; }
+      .editorial-heading { font-size: 36px; }
+      .map-page-split { flex-direction: row; }
+      .map-canvas-wrap { flex: 1; height: 100%; }
+      .drawer-shell { width: 430px; max-width: 42vw; height: 100%; min-height: 0; }
+      .drawer-shell.collapsed { width: 0 !important; max-width: 0 !important; height: 100% !important; }
+      .drawer-edge-handle { top: 50%; left: -28px; transform: translateY(-50%); width: 28px; height: 64px; padding: 0; border: 1px solid rgba(216,178,110,0.55); border-right: none; border-radius: 10px 0 0 10px; box-shadow: -4px 0 14px rgba(0,0,0,0.45); }
+      .landmarks-sidebar { border-top: none; border-left: 1px solid var(--hairline-light); padding: 22px 22px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="introLoadingScreen">
+    <video id="introVideo" autoplay muted playsinline><source src="loading.mp4" type="video/mp4"></video>
+    <button type="button" class="skip-intro-btn" id="skipIntroBtn" onclick="window.closeIntro && window.closeIntro();">Skip Intro</button>
+  </div>
+
+  <div class="app-container">
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-logo-box">
+          <img src="logo_small.png" alt="Kanakia Privasaa Logo" id="projectBrandLogo" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'" />
+          <span class="brand-logo-fallback">K</span>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">Kanakia Privasaa</span>
+          <span class="brand-sub">Borivali West</span>
+        </div>
+      </div>
+
+      <nav class="nav-pills">
+        <button class="nav-pill-btn active" data-page="home" id="pillHome"><span class="material-symbols-outlined">360</span><span>360°</span></button>
+        <button class="nav-pill-btn" data-page="floors" id="pillFloors"><span class="material-symbols-outlined">layers</span><span>Floors</span></button>
+        <button class="nav-pill-btn" data-page="map" id="pillMap"><span class="material-symbols-outlined">map</span><span>Map</span></button>
+        <button class="nav-pill-btn" data-page="gallery" id="pillGallery"><span class="material-symbols-outlined">photo_library</span><span>Gallery</span></button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="fullscreenBtn" title="Fullscreen"><span class="material-symbols-outlined">fullscreen</span></button>
+      </div>
+    </header>
+
+    <!-- HOME 360° -->
+    <div class="workspace" id="page-home">
+      <div class="stage-column">
+        <div class="swipe-hint" id="swipeHint"><span class="material-symbols-outlined">360</span><span>Drag or swipe 360°</span></div>
+        <button type="button" class="walkthrough-btn" id="watchWalkthroughBtn" onclick="openWalkthroughModal()">
+          <span class="material-symbols-outlined">play_circle</span><span>Watch Full Walkthrough</span>
+        </button>
+        <div class="loader-overlay" id="loader">
+          <div class="loader-bar-bg"><div class="loader-bar-fill" id="loaderFill"></div></div>
+          <div class="loader-text" id="loaderText">Loading 360° Renders · 0%</div>
+        </div>
+        <div class="video-viewport" id="viewport"><canvas id="renderCanvas"></canvas></div>
+        <div class="video-controller-bar" id="controllerBar">
+          <button class="play-pause-btn" id="playBtn" title="Play / Pause"><span class="material-symbols-outlined" id="playIcon">play_arrow</span></button>
+          <input type="range" class="scrub-slider" id="scrubBar" min="0" max="89" value="0" step="1" />
+        </div>
+      </div>
+
+      <aside class="overview-drawer">
+        <div class="overview-content">
+          <div class="eyebrow">Borivali West · Mumbai</div>
+          <h1 class="editorial-heading">Kanakia Privasaa</h1>
+          <p class="editorial-lead">A ~3-acre gated residential enclave off Devidas Road, Govind Nagar featuring 2 &amp; 3 BHK homes (plus Jodi options) and 40+ lifestyle amenities.</p>
+          <div class="stats-strip">
+            <div class="stat-box"><div class="stat-val">2 &amp; 3 BHK</div><div class="stat-lbl">Configuration</div></div>
+            <div class="stat-box"><div class="stat-val">~3 Acres</div><div class="stat-lbl">Land Parcel</div></div>
+            <div class="stat-box"><div class="stat-val">40+</div><div class="stat-lbl">Amenities</div></div>
+          </div>
+          <div class="section-label">Key Amenities</div>
+          <div class="amenities-wrap">
+            <span class="amenity-chip">Infinity Pool</span><span class="amenity-chip">Clubhouse</span><span class="amenity-chip">Gymnasium</span>
+            <span class="amenity-chip">Miyawaki Forest</span><span class="amenity-chip">Yoga Pavilion</span><span class="amenity-chip">Kids Play Area</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- FLOORS PAGE -->
+    <section class="full-page" id="page-floors">
+      <div class="page-bar"><div class="eyebrow" style="margin: 0;">Interactive Floor Inventory · Floors 1–33</div></div>
+      <div class="floors-stage">
+        <div class="floor-hover-badge" id="floorHoverBadge">Hover, tap or scroll a floor (1–33)</div>
+        <div class="floor-stack" id="floorStack">
+          <img src="Floor/Floor.jpg" alt="Kanakia Privasaa Tower" class="floor-base-img" />
+          <div class="floor-masks-layer" id="floorMasksLayer"></div>
+          <div class="floor-rail-badges" id="floorRailBadges"></div>
+          <div class="floor-scroll-slider-wrap" id="floorScrollSliderWrap" onclick="event.stopPropagation()">
+            <span class="floor-scroll-tag">33</span>
+            <input type="range" id="floorScrollSlider" class="floor-vertical-slider" min="1" max="33" value="1" step="1" aria-label="Scroll Floors 1 to 33" />
+            <span class="floor-scroll-tag">1</span>
+          </div>
+          <div class="floor-floating-card" id="floorFloatingCard" onclick="event.stopPropagation()">
+            <div class="floor-floating-title" id="floorTitle">Floor 1</div>
+            <div class="floor-floating-sub" id="floorSubtitle">Kanakia Privasaa · Level 1 of 33</div>
+            <div class="floor-floating-meta">
+              <div><div class="floor-floating-lbl">Configuration</div><div class="floor-floating-val" id="floorConfig">2 &amp; 3 BHK</div></div>
+              <div><div class="floor-floating-lbl">Availability</div><div class="floor-floating-val" id="floorStatus">Available</div></div>
+            </div>
+            <button class="floor-plan-btn" onclick="openFloorPlanLightbox()"><span class="material-symbols-outlined" style="font-size: 15px;">architecture</span><span>View Floor Plan</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAP PAGE -->
+    <section class="full-page" id="page-map">
+      <div class="page-bar"><div class="eyebrow" style="margin: 0;">Location &amp; Connectivity · Borivali West</div></div>
+      <div class="map-page-split">
+        <div class="map-canvas-wrap osm-architectural-tiles">
+          <div class="map-tap-hint"><span class="material-symbols-outlined">touch_app</span><span>Click pin or double-tap inside Maharashtra</span></div>
+          <button class="map-reset-chip" onclick="resetExternalMap()"><span class="material-symbols-outlined" style="font-size: 14px;">restart_alt</span><span>Reset View</span></button>
+          <div class="poi-info-card" id="poiInfoCard">
+            <div class="poi-card-title" id="poiCardTitle">Location</div>
+            <div class="poi-card-sub" id="poiCardSub">Govind Nagar · Borivali West</div>
+            <div class="mode-switcher">
+              <button class="mode-btn active" data-mode="driving" onclick="selectTravelMode('driving', this)"><span class="material-symbols-outlined">directions_car</span><span>Drive</span></button>
+              <button class="mode-btn" data-mode="bike" onclick="selectTravelMode('bike', this)"><span class="material-symbols-outlined">two_wheeler</span><span>Bike</span></button>
+              <button class="mode-btn" data-mode="walking" onclick="selectTravelMode('walking', this)"><span class="material-symbols-outlined">directions_walk</span><span>Walk</span></button>
+            </div>
+            <div class="route-metrics-bar">
+              <div><div class="metric-duration" id="metricDuration">-- min</div><div class="metric-mode-note" id="metricModeNote">From Kanakia Privasaa</div></div>
+              <div class="metric-distance" id="metricDistance">-- km</div>
+            </div>
+          </div>
+          <div id="externalDarkMap"></div>
+        </div>
+        <div class="drawer-shell" id="drawerShell">
+          <button class="drawer-edge-handle" id="drawerHandleBtn" onclick="toggleLandmarksDrawer()" title="Toggle Landmarks Drawer"><span class="material-symbols-outlined" id="drawerHandleIcon">chevron_right</span></button>
+          <aside class="landmarks-sidebar" id="landmarksDrawer">
+            <div class="section-label">NEARBY LANDMARKS &amp; TRANSIT</div>
+            <div class="group-filter-pills" id="groupFilterPills">
+              <button class="group-pill active" data-group="all" onclick="selectLandmarkGroup('all', this)">All</button>
+              <button class="group-pill" data-group="hospital" onclick="selectLandmarkGroup('hospital', this)">Hospital</button>
+              <button class="group-pill" data-group="entertainment" onclick="selectLandmarkGroup('entertainment', this)">Entertainment</button>
+              <button class="group-pill" data-group="shopping" onclick="selectLandmarkGroup('shopping', this)">Shopping</button>
+              <button class="group-pill" data-group="dining" onclick="selectLandmarkGroup('dining', this)">Dining</button>
+              <button class="group-pill" data-group="transit" onclick="selectLandmarkGroup('transit', this)">Transit</button>
+            </div>
+            <div class="nearby-list" id="landmarksList"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY PAGE -->
+    <section class="full-page" id="page-gallery">
+      <div class="page-bar"><div class="eyebrow" style="margin: 0;">Visual Showcase · Kanakia Privasaa</div></div>
+      <div class="full-gallery-inner">
+        <div class="eyebrow">Renders &amp; Visuals</div>
+        <h2 class="editorial-heading">Project Gallery</h2>
+        <div class="gallery-toolbar">
+          <div class="gallery-filter-group">
+            <button class="filter-btn active" data-filter="all" onclick="setGalleryFilter('all', this)">All</button>
+            <button class="filter-btn" data-filter="Elevation" onclick="setGalleryFilter('Elevation', this)">Elevation</button>
+            <button class="filter-btn" data-filter="Amenities" onclick="setGalleryFilter('Amenities', this)">Amenities</button>
+          </div>
+          <div class="gallery-count-label" id="galleryCountLabel">13 Renders</div>
+        </div>
+        <div class="full-gallery-grid" id="fullGalleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- LIGHTBOX -->
+    <div class="gallery-lightbox" id="galleryLightbox" onclick="closeGalleryLightbox()">
+      <div class="lightbox-zoom-bar" onclick="event.stopPropagation()">
+        <button class="zoom-ctrl-btn" onclick="adjustLightboxZoom(-0.5)" title="Zoom Out"><span class="material-symbols-outlined" style="font-size: 16px;">remove</span></button>
+        <span class="zoom-level-text" id="zoomLevelText">1.0x</span>
+        <button class="zoom-ctrl-btn" onclick="adjustLightboxZoom(0.5)" title="Zoom In"><span class="material-symbols-outlined" style="font-size: 16px;">add</span></button>
+        <button class="zoom-ctrl-btn" onclick="resetLightboxZoom()" title="Reset Zoom"><span class="material-symbols-outlined" style="font-size: 16px;">restart_alt</span></button>
+      </div>
+      <button type="button" class="lightbox-360-btn" id="lightbox360Btn" onclick="event.stopPropagation(); open360PlanModal('hall');">
+        <span class="material-symbols-outlined" style="font-size: 16px;">360</span><span>View 360 Plan</span>
+      </button>
+      <button class="lightbox-close" onclick="closeGalleryLightbox()" title="Close"><span class="material-symbols-outlined">close</span></button>
+      <div class="lightbox-stage" id="lightboxStage" onclick="event.stopPropagation()">
+        <button class="lightbox-nav-btn lightbox-prev" id="lightboxPrevBtn" onclick="stepLightboxSlide(-1)" title="Previous"><span class="material-symbols-outlined">chevron_left</span></button>
+        <img id="lightboxImg" src="" alt="" />
+        <button class="lightbox-nav-btn lightbox-next" id="lightboxNextBtn" onclick="stepLightboxSlide(1)" title="Next"><span class="material-symbols-outlined">chevron_right</span></button>
+      </div>
+      <div class="lightbox-footer" onclick="event.stopPropagation()">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+        <div class="lightbox-counter" id="lightboxCounter"></div>
+      </div>
+    </div>
+
+    <!-- WALKTHROUGH MODAL -->
+    <div class="walkthrough-modal" id="walkthroughModal" onclick="closeWalkthroughModal()">
+      <button type="button" class="walkthrough-close" onclick="closeWalkthroughModal()" title="Close"><span class="material-symbols-outlined">close</span></button>
+      <video id="walkthroughVideo" controls playsinline onclick="event.stopPropagation()"><source src="Full Walkthrough.mp4" type="video/mp4"></video>
+    </div>
+
+    <!-- 360 VR INTERIOR MODAL -->
+    <div class="vr360-modal" id="vr360Modal">
+      <div class="vr360-topbar">
+        <div class="vr360-title" id="vr360SceneTitle">360° Interior Plan · Hall</div>
+        <div class="vr360-rooms">
+          <button type="button" class="vr360-room-btn active" data-scene="hall" onclick="switch360Scene('hall')">Hall</button>
+          <button type="button" class="vr360-room-btn" data-scene="kitchen" onclick="switch360Scene('kitchen')">Kitchen</button>
+          <button type="button" class="vr360-room-btn" data-scene="master" onclick="switch360Scene('master')">Master Bedroom</button>
+          <button type="button" class="vr360-room-btn" data-scene="bathroom" onclick="switch360Scene('bathroom')">Bathroom</button>
+        </div>
+        <button type="button" class="vr360-close-btn" onclick="close360PlanModal()" title="Close 360 Plan"><span class="material-symbols-outlined" style="font-size: 18px;">close</span></button>
+      </div>
+      <div id="vrPanoramaContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var introScreen = document.getElementById('introLoadingScreen');
+      var introVideo = document.getElementById('introVideo');
+      var skipBtn = document.getElementById('skipIntroBtn');
+      window.closeIntro = function () {
+        if (introScreen) introScreen.classList.add('hidden');
+        if (introVideo && typeof introVideo.pause === 'function') { try { introVideo.pause(); } catch (e) {} }
+      };
+      if (introVideo) {
+        introVideo.addEventListener('ended', window.closeIntro);
+        introVideo.addEventListener('error', window.closeIntro);
+      }
+      if (skipBtn) skipBtn.addEventListener('click', window.closeIntro);
+    })();
+  </script>
+
+  <script>
+    function openWalkthroughModal() {
+      if (isPlaying) pausePlayback();
+      const modal = document.getElementById('walkthroughModal');
+      const vid = document.getElementById('walkthroughVideo');
+      modal.classList.add('active');
+      vid.currentTime = 0;
+      vid.play().catch(() => {});
+    }
+    function closeWalkthroughModal() {
+      document.getElementById('walkthroughModal').classList.remove('active');
+      try { document.getElementById('walkthroughVideo').pause(); } catch (e) {}
+    }
+
+    let vrViewerInstance = null;
+    const VR_SCENE_TITLES = { hall: 'Hall', kitchen: 'Kitchen', master: 'Master Bedroom', bathroom: 'Bathroom' };
+    function updateVrActiveButtons(sceneId) {
+      document.querySelectorAll('.vr360-room-btn').forEach(b => b.classList.toggle('active', b.dataset.scene === sceneId));
+      const t = document.getElementById('vr360SceneTitle');
+      if (t) t.textContent = `360° Interior Plan · ${VR_SCENE_TITLES[sceneId] || 'Hall'}`;
+    }
+    function open360PlanModal(initialScene = 'hall') {
+      document.getElementById('vr360Modal').classList.add('active');
+      if (!vrViewerInstance && typeof pannellum !== 'undefined') {
+        vrViewerInstance = pannellum.viewer('vrPanoramaContainer', {
+          default: { firstScene: initialScene, autoLoad: true, showControls: true, sceneFadeDuration: 600 },
+          scenes: {
+            hall: { title: 'Hall', type: 'equirectangular', panorama: '360 interior/Hall.webp', hotSpots: [
+              { pitch: -4, yaw: -35, type: 'scene', text: 'Go to Kitchen', sceneId: 'kitchen' },
+              { pitch: -4, yaw: 65, type: 'scene', text: 'Go to Master Bedroom', sceneId: 'master' },
+              { pitch: -6, yaw: 140, type: 'scene', text: 'Go to Bathroom', sceneId: 'bathroom' }
+            ]},
+            kitchen: { title: 'Kitchen', type: 'equirectangular', panorama: '360 interior/Background.webp', hotSpots: [
+              { pitch: -4, yaw: 145, type: 'scene', text: 'Back to Hall', sceneId: 'hall' },
+              { pitch: -4, yaw: 40, type: 'scene', text: 'Go to Master Bedroom', sceneId: 'master' }
+            ]},
+            master: { title: 'Master Bedroom', type: 'equirectangular', panorama: '360 interior/Master Bedroom.webp', hotSpots: [
+              { pitch: -4, yaw: -115, type: 'scene', text: 'Back to Hall', sceneId: 'hall' },
+              { pitch: -6, yaw: 35, type: 'scene', text: 'Go to Bathroom', sceneId: 'bathroom' }
+            ]},
+            bathroom: { title: 'Bathroom', type: 'equirectangular', panorama: '360 interior/Bathroom.webp', hotSpots: [
+              { pitch: -4, yaw: -135, type: 'scene', text: 'Back to Master Bedroom', sceneId: 'master' },
+              { pitch: -4, yaw: 45, type: 'scene', text: 'Go to Hall', sceneId: 'hall' }
+            ]}
+          }
+        });
+        vrViewerInstance.on('scenechange', updateVrActiveButtons);
+      } else if (vrViewerInstance) vrViewerInstance.loadScene(initialScene);
+      updateVrActiveButtons(initialScene);
+    }
+    function switch360Scene(sceneId) { if (vrViewerInstance) vrViewerInstance.loadScene(sceneId); updateVrActiveButtons(sceneId); }
+    function close360PlanModal() { document.getElementById('vr360Modal').classList.remove('active'); }
+
+    const navPillBtns = document.querySelectorAll('.nav-pill-btn');
+    const pageFloors = document.getElementById('page-floors');
+    const pageMap = document.getElementById('page-map');
+    const pageGallery = document.getElementById('page-gallery');
+
+    function openFullPage(pageName) {
+      navPillBtns.forEach(b => b.classList.toggle('active', b.dataset.page === pageName));
+      pageFloors.classList.remove('active');
+      pageMap.classList.remove('active');
+      pageGallery.classList.remove('active');
+      if (pageName === 'floors') { if (isPlaying) pausePlayback(); pageFloors.classList.add('active'); initFloorsPage(); }
+      else if (pageName === 'map') { if (isPlaying) pausePlayback(); pageMap.classList.add('active'); initExternalMap(); updateDrawerHandleIcon(); setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 80); }
+      else if (pageName === 'gallery') { if (isPlaying) pausePlayback(); pageGallery.classList.add('active'); resetExternalMap(); renderGallery(); }
+      else resetExternalMap();
+    }
+    navPillBtns.forEach(btn => btn.addEventListener('click', () => openFullPage(btn.dataset.page)));
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen();
+    });
+
+    // FLOORS
+    const TOTAL_FLOORS = 33;
+    let floorsInitialized = false, lockedFloorNum = 1, hoverFloorNum = null;
+    const floorMaskEls = {}, floorMaskImages = {}, floorHitCanvases = {}, floorHitContexts = {}, floorRailBadgeEls = {}, floorBoundsCache = {};
+    let floorTowerMinLeftX = 0, lastHitLayoutKey = '', hitTestRafId = null, pendingPointerClient = null;
+
+    function getFloorMeta(f) {
+      if (f >= 25) return { config: '3 BHK Jodi / Sky Residence', status: 'Limited Units' };
+      if (f >= 13) return { config: '3 BHK Luxury', status: 'Available' };
+      return { config: '2 & 3 BHK', status: 'Available' };
+    }
+    function positionFloatingCardNextToMask(f) {
+      const card = document.getElementById('floorFloatingCard'), stack = document.getElementById('floorStack');
+      if (!card || !stack) return;
+      if (window.innerWidth <= 720) { card.style.left = ''; card.style.top = ''; return; }
+      const rect = stack.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      const bounds = floorBoundsCache[f], cardW = card.offsetWidth || 238, cardH = card.offsetHeight || 168;
+      if (bounds && floorTowerMinLeftX > 0) {
+        card.style.left = `${Math.max(14, Math.round(floorTowerMinLeftX * rect.width - cardW - 18))}px`;
+        card.style.top = `${Math.round(Math.min(Math.max(bounds.centerY * rect.height, cardH * 0.5 + 56), rect.height - cardH * 0.5 - 14))}px`;
+      }
+    }
+    function positionFloorBadgesToMasks() {
+      const stack = document.getElementById('floorStack'), sliderWrap = document.getElementById('floorScrollSliderWrap');
+      if (!stack) return;
+      const rect = stack.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      const hitW = Math.max(1, Math.round(rect.width * 0.5)), hitH = Math.max(1, Math.round(rect.height * 0.5));
+      let minLX = 1, maxRX = 0;
+      for (let i = 1; i <= TOTAL_FLOORS; i++) {
+        const ctx = floorHitContexts[i]; if (!ctx) continue;
+        let data; try { data = ctx.getImageData(0, 0, hitW, hitH).data; } catch (e) { continue; }
+        let minY = hitH, maxY = -1, minX = hitW, maxX = -1;
+        for (let y = 0; y < hitH; y += 2) for (let x = 0; x < hitW; x += 2) if (data[(y * hitW + x) * 4 + 3] > 20) {
+          if (y < minY) minY = y; if (y > maxY) maxY = y; if (x < minX) minX = x; if (x > maxX) maxX = x;
+        }
+        if (maxY >= minY && maxX >= 0) {
+          floorBoundsCache[i] = { centerY: ((minY + maxY) * 0.5) / hitH, minX: minX / hitW, maxX: maxX / hitW };
+          minLX = Math.min(minLX, minX / hitW); maxRX = Math.max(maxRX, maxX / hitW);
+        } else delete floorBoundsCache[i];
+      }
+      if (maxRX <= 0) return;
+      floorTowerMinLeftX = minLX;
+      const leftPx = Math.min(rect.width - 78, Math.round(maxRX * rect.width + 14));
+      for (let i = 1; i <= TOTAL_FLOORS; i++) {
+        const el = floorRailBadgeEls[i], b = floorBoundsCache[i]; if (!el) continue;
+        if (b) { el.style.display = 'flex'; el.style.left = `${leftPx}px`; el.style.top = `${Math.round(b.centerY * rect.height)}px`; }
+        else el.style.display = 'none';
+      }
+      if (sliderWrap && window.innerWidth > 720) sliderWrap.style.left = `${Math.min(rect.width - 46, leftPx + 34)}px`;
+      positionFloatingCardNextToMask(hoverFloorNum || lockedFloorNum || 1);
+    }
+    function refreshFloorVisuals() {
+      for (let i = 1; i <= TOTAL_FLOORS; i++) {
+        const img = floorMaskEls[i], el = floorRailBadgeEls[i];
+        if (img) { img.classList.toggle('locked-mask', lockedFloorNum === i); img.classList.toggle('hover-mask', lockedFloorNum !== i && hoverFloorNum === i); }
+        if (el) { el.classList.toggle('locked-badge', lockedFloorNum === i); el.classList.toggle('hover-badge', lockedFloorNum !== i && hoverFloorNum === i); }
+      }
+      const stack = document.getElementById('floorStack'); if (stack) stack.classList.toggle('over-floor', Boolean(hoverFloorNum));
+      const slider = document.getElementById('floorScrollSlider'); if (slider) slider.value = String(hoverFloorNum || lockedFloorNum || 1);
+      const activeNum = hoverFloorNum || lockedFloorNum || 1, meta = getFloorMeta(activeNum);
+      document.getElementById('floorHoverBadge').textContent = hoverFloorNum && hoverFloorNum !== lockedFloorNum ? `Floor ${lockedFloorNum} Locked · Preview Floor ${hoverFloorNum}` : `Floor ${lockedFloorNum}`;
+      document.getElementById('floorTitle').textContent = `Floor ${activeNum}`;
+      document.getElementById('floorSubtitle').textContent = `Kanakia Privasaa · Level ${activeNum} of ${TOTAL_FLOORS}`;
+      document.getElementById('floorConfig').textContent = meta.config;
+      document.getElementById('floorStatus').textContent = meta.status;
+      positionFloatingCardNextToMask(activeNum);
+    }
+    function lockFloor(f) { lockedFloorNum = Math.min(TOTAL_FLOORS, Math.max(1, Number(f) || 1)); refreshFloorVisuals(); }
+    function computeCoverRect(cw, ch, mw, mh) {
+      if (!cw || !ch || !mw || !mh) return null;
+      const s = Math.max(cw / mw, ch / mh), dw = mw * s, dh = mh * s;
+      return { offsetX: (cw - dw) * 0.5, offsetY: (ch - dh) * 0.5, drawW: dw, drawH: dh };
+    }
+    function rebuildFloorHitMapsIfNeeded(rect) {
+      const baseImg = document.querySelector('#page-floors .floor-base-img');
+      const natW = baseImg && baseImg.naturalWidth ? baseImg.naturalWidth : 1920, natH = baseImg && baseImg.naturalHeight ? baseImg.naturalHeight : 1080;
+      const hitW = Math.max(1, Math.round(rect.width * 0.5)), hitH = Math.max(1, Math.round(rect.height * 0.5));
+      const key = `${hitW}x${hitH}|${natW}x${natH}`; if (key === lastHitLayoutKey) return; lastHitLayoutKey = key;
+      for (let i = 1; i <= TOTAL_FLOORS; i++) {
+        const src = floorMaskImages[i]; if (!src || !src.complete || !src.naturalWidth) continue;
+        let c = floorHitCanvases[i]; if (!c) { c = document.createElement('canvas'); floorHitCanvases[i] = c; floorHitContexts[i] = c.getContext('2d', { willReadFrequently: true }); }
+        c.width = hitW; c.height = hitH;
+        const ctx = floorHitContexts[i]; ctx.clearRect(0, 0, hitW, hitH);
+        const mc = computeCoverRect(hitW, hitH, src.naturalWidth, src.naturalHeight);
+        if (mc) ctx.drawImage(src, mc.offsetX, mc.offsetY, mc.drawW, mc.drawH);
+      }
+      positionFloorBadgesToMasks();
+    }
+    function hitTestFloorAtClientPoint(cx, cy) {
+      const stack = document.getElementById('floorStack'); if (!stack) return null;
+      const rect = stack.getBoundingClientRect();
+      if (cx < rect.left || cx > rect.right || cy < rect.top || cy > rect.bottom) return null;
+      rebuildFloorHitMapsIfNeeded(rect);
+      const hitW = Math.max(1, Math.round(rect.width * 0.5)), hitH = Math.max(1, Math.round(rect.height * 0.5));
+      const x = Math.min(hitW - 1, Math.max(0, Math.floor(((cx - rect.left) / rect.width) * hitW)));
+      const y = Math.min(hitH - 1, Math.max(0, Math.floor(((cy - rect.top) / rect.height) * hitH)));
+      for (let i = TOTAL_FLOORS; i >= 1; i--) {
+        const ctx = floorHitContexts[i]; if (!ctx) continue;
+        try { if (ctx.getImageData(x, y, 1, 1).data[3] > 20) return i; } catch (e) { return null; }
+      }
+      return null;
+    }
+    function initFloorsPage() {
+      const stack = document.getElementById('floorStack');
+      if (floorsInitialized) { if (stack) rebuildFloorHitMapsIfNeeded(stack.getBoundingClientRect()); return; }
+      floorsInitialized = true;
+      const masksLayer = document.getElementById('floorMasksLayer'), rail = document.getElementById('floorRailBadges'), slider = document.getElementById('floorScrollSlider');
+      for (let i = 1; i <= TOTAL_FLOORS; i++) {
+        const di = document.createElement('img'); di.src = `Floor/Floor ${i}.png`; di.alt = `Floor ${i}`; di.className = 'floor-mask-img'; masksLayer.appendChild(di); floorMaskEls[i] = di;
+        const li = new Image(); li.src = `Floor/Floor ${i}.png`; li.onload = () => { lastHitLayoutKey = ''; rebuildFloorHitMapsIfNeeded(stack.getBoundingClientRect()); }; floorMaskImages[i] = li;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'floor-rail-badge'; b.style.display = 'none'; b.textContent = String(i);
+        b.onclick = (e) => { e.stopPropagation(); hoverFloorNum = i; lockFloor(i); }; rail.appendChild(b); floorRailBadgeEls[i] = b;
+      }
+      if (slider) slider.addEventListener('input', (e) => { e.stopPropagation(); const v = parseInt(slider.value, 10); hoverFloorNum = v; lockFloor(v); });
+      stack.addEventListener('pointermove', (e) => {
+        if (e.target.closest('.floor-rail-badge,.floor-scroll-slider-wrap,.floor-floating-card')) return;
+        pendingPointerClient = { clientX: e.clientX, clientY: e.clientY };
+        if (hitTestRafId) return;
+        hitTestRafId = requestAnimationFrame(() => { hitTestRafId = null; if (!pendingPointerClient) return; const nf = hitTestFloorAtClientPoint(pendingPointerClient.clientX, pendingPointerClient.clientY); if (nf !== hoverFloorNum) { hoverFloorNum = nf; refreshFloorVisuals(); } });
+      });
+      stack.addEventListener('pointerleave', () => { pendingPointerClient = null; if (hitTestRafId) { cancelAnimationFrame(hitTestRafId); hitTestRafId = null; } hoverFloorNum = null; refreshFloorVisuals(); });
+      stack.addEventListener('click', (e) => {
+        if (e.target.closest('.floor-rail-badge,.floor-scroll-slider-wrap,.floor-floating-card')) return;
+        const hf = hitTestFloorAtClientPoint(e.clientX, e.clientY); hoverFloorNum = hf; if (hf) lockFloor(hf); else refreshFloorVisuals();
+      });
+      window.addEventListener('resize', () => { lastHitLayoutKey = ''; if (pageFloors.classList.contains('active')) rebuildFloorHitMapsIfNeeded(stack.getBoundingClientRect()); });
+      lockFloor(1);
+    }
+    function openFloorPlanLightbox() {
+      const f = lockedFloorNum || 1;
+      openGalleryLightboxAt([{ category: `Floor ${f}`, src: 'Floor/Floor Plan.webp', title: `Floor ${f} — Typical Floor Plan`, show360Btn: true }], 0);
+    }
+
+    // GALLERY + LIGHTBOX
+    const GALLERY_ITEMS = [
+      { category: 'Elevation', src: 'gallery/Elevation/Elevated Drone Three-Quarter View.webp', title: 'Elevated Drone Three-Quarter View' },
+      { category: 'Elevation', src: 'gallery/Elevation/Front Elevation View.webp', title: 'Front Elevation View' },
+      { category: 'Elevation', src: 'gallery/Elevation/Low Angle Cantilever View.webp', title: 'Low Angle Cantilever View' },
+      { category: 'Elevation', src: 'gallery/Elevation/Low-Angle View.webp', title: 'Low-Angle View' },
+      { category: 'Elevation', src: 'gallery/Elevation/Road Side Day View.webp', title: 'Road Side Day View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Banquet hall.webp', title: 'Banquet Hall' },
+      { category: 'Amenities', src: 'gallery/Amenities/Courtyard Aerial View.webp', title: 'Courtyard Aerial View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Kids Play Area.webp', title: 'Kids Play Area' },
+      { category: 'Amenities', src: 'gallery/Amenities/Landscape view.webp', title: 'Landscape View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Multipurpose Play Court.webp', title: 'Multipurpose Play Court' },
+      { category: 'Amenities', src: 'gallery/Amenities/pool side view.webp', title: 'Pool Side View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Terrace Yoga View.webp', title: 'Terrace Yoga View' },
+      { category: 'Amenities', src: 'gallery/Amenities/Terrace.webp', title: 'Terrace' }
+    ];
+    let activeGalleryFilter = 'all', currentLightboxList = [], currentLightboxIndex = 0, lbScale = 1, lbPanX = 0, lbPanY = 0, isLbDragging = false, lbDragStartX = 0, lbDragStartY = 0, lbSlideSwipeStartX = 0;
+
+    function setGalleryFilter(f, btn) { activeGalleryFilter = f; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); renderGallery(); }
+    function renderGallery() {
+      const grid = document.getElementById('fullGalleryGrid'), list = activeGalleryFilter === 'all' ? GALLERY_ITEMS : GALLERY_ITEMS.filter(i => i.category === activeGalleryFilter);
+      document.getElementById('galleryCountLabel').textContent = `${list.length} ${list.length === 1 ? 'Render' : 'Renders'}`;
+      grid.innerHTML = '';
+      list.forEach((item, idx) => {
+        const card = document.createElement('div'); card.className = 'gallery-photo-card'; card.onclick = () => openGalleryLightboxAt(list, idx);
+        card.innerHTML = `<div class="gallery-thumb-box"><img src="${item.src}" alt="${item.title}" loading="lazy" /></div><div class="gallery-card-meta"><div class="gallery-photo-title">${item.title}</div><div class="gallery-photo-cat">${item.category}</div></div>`;
+        grid.appendChild(card);
+      });
+    }
+    function applyLightboxTransform() { const img = document.getElementById('lightboxImg'); img.style.transform = `translate(${lbPanX}px, ${lbPanY}px) scale(${lbScale})`; img.classList.toggle('zoomed', lbScale > 1); document.getElementById('zoomLevelText').textContent = `${lbScale.toFixed(1)}x`; }
+    function resetLightboxZoom() { lbScale = 1; lbPanX = 0; lbPanY = 0; applyLightboxTransform(); }
+    function adjustLightboxZoom(d) { lbScale = Math.min(3.5, Math.max(1, Number((lbScale + d).toFixed(2)))); if (lbScale === 1) { lbPanX = 0; lbPanY = 0; } applyLightboxTransform(); }
+    function showLightboxSlide(idx) {
+      if (!currentLightboxList.length) return;
+      const total = currentLightboxList.length, multi = total > 1;
+      currentLightboxIndex = ((idx % total) + total) % total;
+      const item = currentLightboxList[currentLightboxIndex];
+      resetLightboxZoom();
+      const img = document.getElementById('lightboxImg'); img.src = item.src; img.alt = item.title;
+      document.getElementById('lightboxCaption').textContent = `${item.category} · ${item.title}`;
+      document.getElementById('lightboxPrevBtn').style.display = multi ? 'flex' : 'none';
+      document.getElementById('lightboxNextBtn').style.display = multi ? 'flex' : 'none';
+      document.getElementById('lightbox360Btn').style.display = item.show360Btn ? 'inline-flex' : 'none';
+      const c = document.getElementById('lightboxCounter'); c.textContent = multi ? `${currentLightboxIndex + 1} / ${total}` : ''; c.style.display = multi ? 'block' : 'none';
+    }
+    function stepLightboxSlide(d) { if (currentLightboxList.length > 1) showLightboxSlide(currentLightboxIndex + d); }
+    function openGalleryLightboxAt(list, idx) { currentLightboxList = list; showLightboxSlide(idx); document.getElementById('galleryLightbox').classList.add('active'); }
+    function closeGalleryLightbox() { document.getElementById('galleryLightbox').classList.remove('active'); document.getElementById('lightboxImg').src = ''; resetLightboxZoom(); }
+
+    const lbStage = document.getElementById('lightboxStage'), lbImg = document.getElementById('lightboxImg');
+    lbStage.addEventListener('wheel', (e) => { e.preventDefault(); adjustLightboxZoom(e.deltaY < 0 ? 0.25 : -0.25); }, { passive: false });
+    lbImg.addEventListener('dblclick', () => { if (lbScale > 1) resetLightboxZoom(); else { lbScale = 2; applyLightboxTransform(); } });
+    lbStage.addEventListener('mousedown', (e) => { if (e.target.closest('.lightbox-nav-btn')) return; if (lbScale > 1) { isLbDragging = true; lbDragStartX = e.clientX - lbPanX; lbDragStartY = e.clientY - lbPanY; } else lbSlideSwipeStartX = e.clientX; });
+    window.addEventListener('mousemove', (e) => { if (!isLbDragging) return; lbPanX = e.clientX - lbDragStartX; lbPanY = e.clientY - lbDragStartY; applyLightboxTransform(); });
+    window.addEventListener('mouseup', (e) => { if (isLbDragging) { isLbDragging = false; return; } if (lbScale === 1 && lbSlideSwipeStartX !== 0 && currentLightboxList.length > 1) { const diff = e.clientX - lbSlideSwipeStartX; if (Math.abs(diff) > 55) stepLightboxSlide(diff < 0 ? 1 : -1); } lbSlideSwipeStartX = 0; });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('vr360Modal').classList.contains('active')) return close360PlanModal();
+        if (document.getElementById('walkthroughModal').classList.contains('active')) return closeWalkthroughModal();
+        if (document.getElementById('galleryLightbox').classList.contains('active')) return closeGalleryLightbox();
+      }
+      if (!document.getElementById('galleryLightbox').classList.contains('active')) return;
+      if (e.key === 'ArrowRight') stepLightboxSlide(1); else if (e.key === 'ArrowLeft') stepLightboxSlide(-1);
+    });
+
+    // MAP
+    const PROJECT_COORD = [19.2347, 72.8512];
+    const MAHARASHTRA_BOUNDS = { minLat: 15.60, maxLat: 22.05, minLng: 72.62, maxLng: 80.90 };
+    function isInsideMaharashtra(lat, lng) { return typeof lat === 'number' && typeof lng === 'number' && lng >= MAHARASHTRA_BOUNDS.minLng && lng <= MAHARASHTRA_BOUNDS.maxLng && lat >= MAHARASHTRA_BOUNDS.minLat && lat <= MAHARASHTRA_BOUNDS.maxLat && !(lat > 20.12 && lng < 73.05); }
+
+    const LANDMARKS_CATALOG = [
+      { id: 'hosp-karuna', group: 'hospital', tag: 'HOSPITAL', title: 'Karuna Hospital', sub: 'LIC Colony Rd, Borivali West', icon: 'local_hospital', coords: [19.2392, 72.8476] },
+      { id: 'hosp-apex-lt', group: 'hospital', tag: 'HOSPITAL', title: 'Apex Superspeciality Hospital (L.T. Rd)', sub: 'L.T. Road, Borivali West', icon: 'local_hospital', coords: [19.2314, 72.8518] },
+      { id: 'hosp-apex-babhai', group: 'hospital', tag: 'HOSPITAL', title: 'Apex Hospital (Babhai Naka)', sub: 'S.V. Road, Borivali West', icon: 'local_hospital', coords: [19.2258, 72.8472] },
+      { id: 'hosp-sanjeevani', group: 'hospital', tag: 'HOSPITAL', title: 'Sanjeevani Hospital', sub: 'Borivali East', icon: 'local_hospital', coords: [19.2308, 72.8635] },
+      { id: 'hosp-oscar', group: 'hospital', tag: 'HOSPITAL', title: 'Oscar Multispeciality Hospital', sub: 'M.G. Road, Kandivali West', icon: 'local_hospital', coords: [19.2052, 72.8428] },
+      { id: 'hosp-dna', group: 'hospital', tag: 'HOSPITAL', title: 'DNA Multispeciality Hospital', sub: 'Kandivali West', icon: 'local_hospital', coords: [19.2088, 72.8368] },
+      { id: 'ent-sgnp', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'Sanjay Gandhi National Park (Main Gate)', sub: 'Western Express Hwy, Borivali East', icon: 'attractions', coords: [19.2290, 72.8660] },
+      { id: 'ent-udyan', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'Veer Savarkar Udyan', sub: 'Gautam Nagar, Borivali West', icon: 'park', coords: [19.2240, 72.8445] },
+      { id: 'ent-inox-skycity', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'INOX Cinema · Sky City', sub: 'Borivali East', icon: 'movie', coords: [19.2238, 72.8632] },
+      { id: 'ent-pvr-growels', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'PVR ICON · Growel’s 101', sub: 'Kandivali East', icon: 'movie', coords: [19.2022, 72.8608] },
+      { id: 'ent-gorai-jetty', group: 'entertainment', tag: 'ENTERTAINMENT', title: 'Gorai Creek & Jetty', sub: 'Gorai, Borivali West', icon: 'attractions', coords: [19.2286, 72.8285] },
+      { id: 'shop-skycity', group: 'shopping', tag: 'SHOPPING', title: 'Sky City Mall', sub: 'Off WEH, Borivali East', icon: 'shopping_bag', coords: [19.22354, 72.8635] },
+      { id: 'shop-moksh', group: 'shopping', tag: 'SHOPPING', title: 'Moksh Plaza', sub: 'S.V. Road, Borivali West', icon: 'shopping_bag', coords: [19.2289, 72.8535] },
+      { id: 'shop-ic-colony-mkt', group: 'shopping', tag: 'SHOPPING', title: 'I.C. Colony Market', sub: 'Borivali West', icon: 'shopping_bag', coords: [19.2465, 72.8482] },
+      { id: 'shop-growels', group: 'shopping', tag: 'SHOPPING', title: 'Growel’s 101 Mall', sub: 'Akurli Rd, Kandivali East', icon: 'shopping_bag', coords: [19.2015, 72.8615] },
+      { id: 'dine-zaika', group: 'dining', tag: 'DINING', title: 'Zaika Fun Dining · Club Aquaria', sub: 'Devidas Cross Lane, Borivali West', icon: 'restaurant', coords: [19.2339, 72.8474] },
+      { id: 'dine-samrat', group: 'dining', tag: 'DINING', title: 'Samrat Veg & Fine Dining', sub: 'L.T. Road, Borivali West', icon: 'restaurant', coords: [19.2315, 72.8512] },
+      { id: 'dine-ic-eateries', group: 'dining', tag: 'DINING', title: 'I.C. Colony Food Street', sub: 'Borivali West', icon: 'restaurant', coords: [19.2478, 72.8455] },
+      { id: 'dine-thakur', group: 'dining', tag: 'DINING', title: 'Thakur Village Dining Hub', sub: 'Kandivali East', icon: 'restaurant', coords: [19.2118, 72.8712] },
+      { id: 'tr-metro-borivali', group: 'transit', tag: 'TRANSIT', title: 'Borivali West — Metro', sub: 'MHADA Colony, Borivali West', icon: 'train', coords: [19.2282, 72.8415] },
+      { id: 'tr-rail-borivali', group: 'transit', tag: 'TRANSIT', title: 'Borivali Station — Railway', sub: 'Borivali Station Connect', icon: 'directions_railway', coords: [19.2288, 72.8562] },
+      { id: 'tr-metro-kandivali', group: 'transit', tag: 'TRANSIT', title: 'Kandivali West — Metro', sub: 'Link Rd, Kandivali West', icon: 'train', coords: [19.2045, 72.8355] },
+      { id: 'tr-rail-dahisar', group: 'transit', tag: 'TRANSIT', title: 'Dahisar Station — Railway', sub: 'Dahisar Connect', icon: 'directions_railway', coords: [19.2502, 72.8594] },
+      { id: 'tr-intl-airport', group: 'transit', tag: 'TRANSIT', title: 'Mumbai International Airport (T2)', sub: 'CSMIA Terminal 2, Sahar / Vile Parle', icon: 'flight_takeoff', coords: [19.1022, 72.8746] },
+      { id: 'tr-dom-airport', group: 'transit', tag: 'TRANSIT', title: 'Mumbai Domestic Airport (T1)', sub: 'CSMIA Terminal 1, Santacruz', icon: 'flight_land', coords: [19.0896, 72.8656] }
+    ];
+    const LANDMARKS_BY_ID = {}; LANDMARKS_CATALOG.forEach(lm => LANDMARKS_BY_ID[lm.id] = lm);
+    const MODE_PROFILES = {
+      driving: { osrmProfile: 'driving', speedKmh: 22, label: 'By Car', color: '#d8b26e', dash: null },
+      bike: { osrmProfile: 'cycling', speedKmh: 28, label: 'By Bike', color: '#e8c888', dash: null },
+      walking: { osrmProfile: 'walking', speedKmh: 4.8, label: 'Walking', color: '#f4efe6', dash: '6, 8' }
+    };
+    let leafletMap = null, activeRouteLayer = null, routeAnimTimer = null, customDropMarker = null, selectedDestination = null, activeGroupFilter = 'all', activeTravelMode = 'driving', markerRefsById = {}, isDrawerCollapsed = false;
+    const geocodeCache = {};
+
+    function updateDrawerHandleIcon() {
+      const iconEl = document.getElementById('drawerHandleIcon');
+      const isLand = window.matchMedia('(min-width: 860px) and (orientation: landscape)').matches;
+      iconEl.textContent = isLand ? (isDrawerCollapsed ? 'chevron_left' : 'chevron_right') : (isDrawerCollapsed ? 'expand_less' : 'expand_more');
+    }
+    function toggleLandmarksDrawer() { isDrawerCollapsed = !isDrawerCollapsed; document.getElementById('drawerShell').classList.toggle('collapsed', isDrawerCollapsed); updateDrawerHandleIcon(); setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 300); }
+    window.addEventListener('resize', updateDrawerHandleIcon);
+    function formatDuration(m) { const mins = Math.max(1, Math.round(m)); if (mins < 60) return `${mins} min`; const h = Math.floor(mins / 60), r = mins % 60; return r ? `${h} hr ${r} min` : `${h} hr`; }
+    function bindStrictPinClick(marker, fn) {
+      const attach = () => { const el = marker.getElement(); if (!el || el.dataset.boundStrict) return; el.dataset.boundStrict = '1'; L.DomEvent.disableClickPropagation(el); el.addEventListener('pointerdown', ev => { ev.stopPropagation(); ev.preventDefault(); }); el.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); fn(); }); };
+      marker.on('add', attach); attach();
+    }
+    function syncMapPinsToActiveGroup() {
+      if (!leafletMap) return;
+      LANDMARKS_CATALOG.forEach(lm => {
+        const m = markerRefsById[lm.id]; if (!m) return;
+        const show = activeGroupFilter === 'all' || lm.group === activeGroupFilter;
+        if (show && !leafletMap.hasLayer(m)) { m.addTo(leafletMap); bindStrictPinClick(m, () => focusExternalLandmark(lm.id)); }
+        else if (!show && leafletMap.hasLayer(m)) leafletMap.removeLayer(m);
+      });
+    }
+    function renderSidebarLandmarks() {
+      const listEl = document.getElementById('landmarksList');
+      const items = activeGroupFilter === 'all' ? LANDMARKS_CATALOG : LANDMARKS_CATALOG.filter(lm => lm.group === activeGroupFilter);
+      listEl.innerHTML = '';
+      items.forEach(lm => {
+        const row = document.createElement('div'); row.className = 'nearby-row' + (selectedDestination && selectedDestination.key === lm.id ? ' active-item' : ''); row.id = `row-${lm.id}`; row.onclick = () => focusExternalLandmark(lm.id);
+        row.innerHTML = `<div class="nearby-left"><div class="nearby-icon"><span class="material-symbols-outlined">${lm.icon}</span></div><div><div class="nearby-title">${lm.title}</div><div class="nearby-sub">${lm.sub}</div></div></div><span class="nearby-tag">${lm.tag}</span>`;
+        listEl.appendChild(row);
+      });
+    }
+    function selectLandmarkGroup(g, btn) {
+      activeGroupFilter = g; document.querySelectorAll('#groupFilterPills .group-pill').forEach(p => p.classList.remove('active')); if (btn) btn.classList.add('active');
+      if (selectedDestination && g !== 'all') { const c = LANDMARKS_BY_ID[selectedDestination.key]; if (!c || c.group !== g) resetExternalMap(); }
+      syncMapPinsToActiveGroup(); renderSidebarLandmarks();
+    }
+    function clearCustomDropMarker() { if (customDropMarker && leafletMap) { leafletMap.removeLayer(customDropMarker); customDropMarker = null; } }
+    async function resolvePlaceName(lat, lng) {
+      const k = `${lat.toFixed(4)},${lng.toFixed(4)}`; if (geocodeCache[k]) return geocodeCache[k];
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17`, { headers: { 'Accept-Language': 'en' } });
+        if (res.ok) { const d = await res.json(), a = d.address || {}, p = d.name || a.amenity || a.shop || a.building || a.road || a.suburb || 'Selected Location'; const area = [a.road, a.suburb || a.neighbourhood || 'Maharashtra'].filter((v, i, arr) => v && v !== p && arr.indexOf(v) === i).slice(0, 2).join(' · '); return (geocodeCache[k] = { title: p, sub: area || 'Maharashtra' }); }
+      } catch (e) {}
+      return (geocodeCache[k] = { title: 'Selected Map Location', sub: `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E` });
+    }
+    async function handleDoubleTapOnMap(lat, lng) {
+      if (!isInsideMaharashtra(lat, lng)) return;
+      initExternalMap(); clearCustomDropMarker();
+      document.querySelectorAll('#landmarksList .nearby-row').forEach(r => r.classList.remove('active-item'));
+      document.querySelectorAll('.pin-poi').forEach(p => p.classList.remove('active-pin'));
+      const tapKey = `dbl-${lat.toFixed(5)}-${lng.toFixed(5)}`;
+      selectedDestination = { key: tapKey, title: 'Selected Location', sub: 'Finding location details...', coords: [lat, lng] };
+      customDropMarker = L.marker([lat, lng], { icon: L.divIcon({ className: '', html: `<div class="custom-gold-pin pin-custom-drop"><span class="material-symbols-outlined">location_on</span></div>`, iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(leafletMap);
+      document.getElementById('poiCardTitle').textContent = selectedDestination.title; document.getElementById('poiCardSub').textContent = selectedDestination.sub; document.getElementById('poiInfoCard').classList.add('show-card');
+      updateRouteForSelection();
+      const place = await resolvePlaceName(lat, lng);
+      if (selectedDestination && selectedDestination.key === tapKey) { selectedDestination.title = place.title; selectedDestination.sub = place.sub; document.getElementById('poiCardTitle').textContent = place.title; document.getElementById('poiCardSub').textContent = place.sub; }
+    }
+    function initExternalMap() {
+      if (leafletMap) { syncMapPinsToActiveGroup(); renderSidebarLandmarks(); return; }
+      leafletMap = L.map('externalDarkMap', { center: PROJECT_COORD, zoom: 14, zoomControl: true, doubleClickZoom: false });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(leafletMap);
+      const pm = L.marker(PROJECT_COORD, { icon: L.divIcon({ className: '', html: `<div class="custom-gold-pin pin-project" title="Kanakia Privasaa · 6VM2+VF"><img src="map_icon.png" alt="Kanakia Privasaa" onerror="this.onerror=null; this.src='logo_small.png';" /></div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) }).addTo(leafletMap);
+      bindStrictPinClick(pm, resetExternalMap);
+      LANDMARKS_CATALOG.forEach(lm => {
+        const m = L.marker(lm.coords, { icon: L.divIcon({ className: '', html: `<div class="custom-gold-pin pin-poi" id="pin-${lm.id}" title="${lm.title}"><span class="material-symbols-outlined">${lm.icon}</span></div>`, iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(leafletMap);
+        markerRefsById[lm.id] = m; bindStrictPinClick(m, () => focusExternalLandmark(lm.id));
+      });
+      leafletMap.on('dblclick', e => handleDoubleTapOnMap(e.latlng.lat, e.latlng.lng));
+      renderSidebarLandmarks();
+    }
+    function calculatePathDistanceKm(pts) { let m = 0; for (let i = 0; i < pts.length - 1; i++) m += L.latLng(pts[i]).distanceTo(L.latLng(pts[i + 1])); return m / 1000; }
+    async function queryOsrmProfile(p, s, e) {
+      const res = await fetch(`https://router.project-osrm.org/route/v1/${p}/${s[1]},${s[0]};${e[1]},${e[0]}?overview=full&geometries=geojson`);
+      if (!res.ok) throw new Error('OSRM error');
+      const d = await res.json(); if (d.routes && d.routes.length) { const r = d.routes[0]; return { coords: r.geometry.coordinates.map(c => [c[1], c[0]]), km: r.distance / 1000, durationSec: r.duration }; }
+      throw new Error('No route');
+    }
+    async function fetchRoadRoute(s, e, mode) {
+      const cfg = MODE_PROFILES[mode] || MODE_PROFILES.driving; let r = null;
+      try { r = await queryOsrmProfile(cfg.osrmProfile, s, e); } catch (er) { if (cfg.osrmProfile !== 'driving') { try { r = await queryOsrmProfile('driving', s, e); } catch (er2) {} } }
+      if (r && r.coords && r.coords.length >= 2) { const km = Math.max(0.1, r.km); return { coords: r.coords, km, mins: mode === 'driving' ? Math.max(1, Math.round(r.durationSec / 60)) : Math.max(1, Math.round((km / cfg.speedKmh) * 60)) }; }
+      const km = Math.max(0.1, calculatePathDistanceKm([s, e]) * 1.25); return { coords: [s, e], km, mins: Math.max(1, Math.round((km / cfg.speedKmh) * 60)) };
+    }
+    function drawAnimatedRoadLine(coords, mode) {
+      if (activeRouteLayer) { leafletMap.removeLayer(activeRouteLayer); activeRouteLayer = null; }
+      if (routeAnimTimer) { clearInterval(routeAnimTimer); routeAnimTimer = null; }
+      if (!coords || coords.length < 2) return;
+      const cfg = MODE_PROFILES[mode] || MODE_PROFILES.driving;
+      activeRouteLayer = L.polyline([coords[0]], { color: cfg.color, weight: 4.5, opacity: 0.96, dashArray: cfg.dash, lineCap: 'round', lineJoin: 'round' }).addTo(leafletMap);
+      const total = coords.length, steps = Math.min(60, Math.max(15, total)), dt = 850 / steps; let step = 0;
+      routeAnimTimer = setInterval(() => { step++; const end = Math.min(total, Math.max(2, Math.ceil((step / steps) * total))); activeRouteLayer.setLatLngs(coords.slice(0, end)); if (end >= total) { clearInterval(routeAnimTimer); routeAnimTimer = null; } }, dt);
+    }
+    async function updateRouteForSelection() {
+      if (!selectedDestination) return;
+      const dest = selectedDestination, cfg = MODE_PROFILES[activeTravelMode] || MODE_PROFILES.driving;
+      document.getElementById('metricDuration').textContent = 'Calculating...'; document.getElementById('metricDistance').textContent = '--';
+      const r = await fetchRoadRoute(PROJECT_COORD, dest.coords, activeTravelMode);
+      if (!selectedDestination || selectedDestination.key !== dest.key) return;
+      document.getElementById('metricDuration').textContent = formatDuration(r.mins); document.getElementById('metricDistance').textContent = `${r.km.toFixed(1)} km`;
+      document.getElementById('metricModeNote').textContent = `${cfg.label} · From Kanakia Privasaa`; drawAnimatedRoadLine(r.coords, activeTravelMode);
+    }
+    function selectTravelMode(mode, btn) { activeTravelMode = mode; document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); updateRouteForSelection(); }
+    function focusExternalLandmark(id) {
+      initExternalMap(); clearCustomDropMarker(); const lm = LANDMARKS_BY_ID[id]; if (!lm) return;
+      selectedDestination = { key: lm.id, title: lm.title, sub: lm.sub, coords: lm.coords };
+      document.querySelectorAll('#landmarksList .nearby-row').forEach(r => r.classList.toggle('active-item', r.id === 'row-' + id));
+      document.querySelectorAll('.pin-poi').forEach(p => p.classList.toggle('active-pin', p.id === 'pin-' + id));
+      document.getElementById('poiCardTitle').textContent = lm.title; document.getElementById('poiCardSub').textContent = lm.sub; document.getElementById('poiInfoCard').classList.add('show-card');
+      leafletMap.fitBounds(L.latLngBounds([PROJECT_COORD, lm.coords]), { padding: [70, 70], maxZoom: 16, animate: true }); updateRouteForSelection();
+    }
+    function resetExternalMap() {
+      selectedDestination = null; clearCustomDropMarker();
+      if (activeRouteLayer && leafletMap) { leafletMap.removeLayer(activeRouteLayer); activeRouteLayer = null; }
+      if (routeAnimTimer) { clearInterval(routeAnimTimer); routeAnimTimer = null; }
+      document.querySelectorAll('#landmarksList .nearby-row').forEach(r => r.classList.remove('active-item'));
+      document.querySelectorAll('.pin-poi').forEach(p => p.classList.remove('active-pin'));
+      document.getElementById('poiInfoCard').classList.remove('show-card');
+      if (leafletMap) leafletMap.setView(PROJECT_COORD, 14, { animate: true });
+    }
+
+    // 360 SEQUENCE ENGINE
+    const CONFIG = { folderPath: '360_video/', filePrefix: '360 video_', fileExtension: '.jpg', startFrame: 0, totalFrames: 90, padZeros: 5, fps: 24 };
+    const canvas = document.getElementById('renderCanvas'), ctx = canvas.getContext('2d');
+    const playBtn = document.getElementById('playBtn'), playIcon = document.getElementById('playIcon'), scrubBar = document.getElementById('scrubBar');
+    const viewport = document.getElementById('viewport'), loader = document.getElementById('loader'), loaderFill = document.getElementById('loaderFill'), loaderText = document.getElementById('loaderText'), swipeHint = document.getElementById('swipeHint');
+
+    scrubBar.max = CONFIG.totalFrames - 1;
+    const images = [];
+    let loadedCount = 0, currentFrame = 0, isPlaying = false, isUserInteracting = false, animationId = null, lastFrameTime = 0;
+
+    function buildPath(i) { return `${CONFIG.folderPath}${CONFIG.filePrefix}${String(CONFIG.startFrame + i).padStart(CONFIG.padZeros, '0')}${CONFIG.fileExtension}`; }
+    function resizeCanvas() { const r = viewport.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = r.width * dpr; canvas.height = r.height * dpr; drawFrame(Math.round(currentFrame)); }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 100));
+
+    function drawFrame(i) {
+      const img = images[i]; if (!img || !img.complete || img.naturalWidth === 0) return;
+      const cw = canvas.width, ch = canvas.height, iw = img.naturalWidth, ih = img.naturalHeight, s = Math.max(cw / iw, ch / ih);
+      ctx.clearRect(0, 0, cw, ch); ctx.drawImage(img, (cw - iw * s) * 0.5, (ch - ih * s) * 0.5, iw * s, ih * s);
+    }
+    function setFrame(f) { let w = f % CONFIG.totalFrames; if (w < 0) w += CONFIG.totalFrames; currentFrame = w; const fi = Math.floor(currentFrame); drawFrame(fi); scrubBar.value = fi; }
+    function preloadImages() {
+      resizeCanvas();
+      for (let i = 0; i < CONFIG.totalFrames; i++) {
+        const img = new Image(); img.src = buildPath(i);
+        img.onload = () => {
+          loadedCount++; const pct = Math.round((loadedCount / CONFIG.totalFrames) * 100);
+          loaderFill.style.width = `${pct}%`; loaderText.textContent = `Loading 360° Renders · ${pct}%`;
+          if (i === 0) drawFrame(0);
+          if (loadedCount === CONFIG.totalFrames) setTimeout(() => loader.classList.add('hidden'), 200);
+        };
+        img.onerror = () => { loadedCount++; if (loadedCount === CONFIG.totalFrames) loader.classList.add('hidden'); };
+        images.push(img);
+      }
+    }
+    function hideSwipeHint() { if (!swipeHint.classList.contains('fade-out')) swipeHint.classList.add('fade-out'); }
+    function playLoop(ts) { if (!isPlaying) return; if (ts - lastFrameTime >= 1000 / CONFIG.fps) { setFrame(currentFrame + 1); lastFrameTime = ts; } animationId = requestAnimationFrame(playLoop); }
+    function startPlayback() { hideSwipeHint(); isPlaying = true; playIcon.textContent = 'pause'; lastFrameTime = performance.now(); animationId = requestAnimationFrame(playLoop); }
+    function pausePlayback() { isPlaying = false; playIcon.textContent = 'play_arrow'; if (animationId) cancelAnimationFrame(animationId); }
+
+    playBtn.addEventListener('click', e => { e.stopPropagation(); if (isPlaying) pausePlayback(); else startPlayback(); });
+    scrubBar.addEventListener('input', () => { hideSwipeHint(); isUserInteracting = true; if (isPlaying) pausePlayback(); setFrame(parseInt(scrubBar.value, 10)); });
+    scrubBar.addEventListener('change', () => { isUserInteracting = false; });
+
+    let tsX = 0, tsF = 0;
+    viewport.addEventListener('touchstart', e => { hideSwipeHint(); isUserInteracting = true; tsX = e.touches[0].clientX; tsF = currentFrame; if (isPlaying) pausePlayback(); }, { passive: true });
+    viewport.addEventListener('touchmove', e => { if (!isUserInteracting) return; setFrame(tsF - ((e.touches[0].clientX - tsX) * (CONFIG.totalFrames / Math.min(window.innerWidth * 0.85, 650)))); }, { passive: true });
+    viewport.addEventListener('touchend', () => { isUserInteracting = false; });
+
+    let md = false, msX = 0, msF = 0;
+    viewport.addEventListener('mousedown', e => { hideSwipeHint(); md = true; isUserInteracting = true; msX = e.clientX; msF = currentFrame; if (isPlaying) pausePlayback(); });
+    window.addEventListener('mousemove', e => { if (!md) return; setFrame(msF - ((e.clientX - msX) * (CONFIG.totalFrames / Math.min(window.innerWidth * 0.65, 800)))); });
+    window.addEventListener('mouseup', () => { if (md) { md = false; isUserInteracting = false; } });
+
+    preloadImages();
+  </script>
+</body>
+</html>
